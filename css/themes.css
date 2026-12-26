@@ -1,0 +1,1 @@
+body.light{--bg:#f4f7fc;--panel:#fff;--panel2:#edf2fa;--text:#172235;--muted:#61718a;--line:#dbe3ef;--shadow:0 18px 50px #23395b18;background:radial-gradient(ellipse at 80% 0%,#dce6ff 0,transparent 38%),var(--bg)}body.light .topbar{background:#f4f7fcee}body.light .tool-card{background:linear-gradient(145deg,#fff,#f4f7fc)}body.light .notice{background:#718cff0c}
