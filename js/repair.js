@@ -107,10 +107,14 @@
       say("versionStatus", "تم تحميل " + items.length + " مدخلاً تاريخياً لهذا الجهاز.");
       say("versionMeta", "فهارس الكونسول تاريخية ومختلفة بين الأجهزة؛ لا يعني اختيار إصدار أن المودات الحديثة تعمل على هذا الجهاز.");
     }
-    edition.addEventListener("change", () => { setDevices(edition.value); loadVersions(); });
-    device.addEventListener("change", loadVersions);
-    filter.addEventListener("change", () => { if (edition.value === "java") loadVersions(); });
+    document.addEventListener("change", (event) => {
+      if (event.target === edition) { event.stopImmediatePropagation(); setDevices(edition.value); loadVersions(); }
+      else if (event.target === device) { event.stopImmediatePropagation(); loadVersions(); }
+      else if (event.target === filter && edition.value === "java") { event.stopImmediatePropagation(); loadVersions(); }
+    }, true);
+    $("loadVersions").onclick = null;
     $("loadVersions")?.addEventListener("click", loadVersions);
+    $("useVersion").onclick = null;
     $("useVersion")?.addEventListener("click", () => {
       if (!version.value) { say("versionStatus", "اختر إصداراً من القائمة أولاً."); return; }
       const kind = edition.value, selectedDevice = device.value;
@@ -144,6 +148,11 @@
   if (canvas) {
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     const sizeSelect = $("textureSize"), color = $("textureColor"), brush = $("textureBrush"), tool = $("textureTool");
+    // Disable the earlier prototype handlers so only this repaired editor processes each action.
+    ["textureUndo","textureClear","textureFill","newTexture","downloadTexture","saveTextureLocal"].forEach((id) => { if ($(id)) $(id).onclick = null; });
+    if ($("textureFile")) $("textureFile").onchange = null;
+    if (sizeSelect) sizeSelect.onchange = null;
+    if ($("textureCategory")) $("textureCategory").onchange = null;
     let drawing = false, last = null, undo = [], redo = [];
     const snapshot = () => {
       undo.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
@@ -199,6 +208,7 @@
     sizeSelect?.addEventListener("change",()=>setSize(sizeSelect.value,true));
     $("textureCategory")?.addEventListener("change",()=>{ say("textureStatus","تغير نوع التكسترة. لم نمسح الرسم الحالي."); });
     $("textureUndo")?.addEventListener("click",()=>{if(!undo.length){say("textureStatus","لا توجد خطوات للتراجع عنها.");return;}redo.push(ctx.getImageData(0,0,canvas.width,canvas.height));restore(undo.pop());say("textureStatus","تم التراجع عن آخر خطوة.");});
+    if ($("textureRedo")) $("textureRedo").addEventListener("click",()=>{if(!redo.length){say("textureStatus","لا توجد خطوات لإعادتها.");return;}undo.push(ctx.getImageData(0,0,canvas.width,canvas.height));restore(redo.pop());say("textureStatus","تمت إعادة الخطوة.");});
     $("textureClear")?.addEventListener("click",()=>{snapshot();ctx.clearRect(0,0,canvas.width,canvas.height);say("textureStatus","تم مسح اللوحة.");});
     $("textureFill")?.addEventListener("click",()=>{snapshot();ctx.fillStyle=color.value;ctx.fillRect(0,0,canvas.width,canvas.height);say("textureStatus","تم ملء اللوحة باللون المحدد.");});
     $("newTexture")?.addEventListener("click",()=>{snapshot();ctx.clearRect(0,0,canvas.width,canvas.height);say("textureStatus","تم إنشاء لوحة فارغة بالحجم المحدد.");});
