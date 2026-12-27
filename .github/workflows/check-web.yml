@@ -21,5 +21,6 @@ jobs:
           node --check js/workbench.js
           node --check js/ai-client.js
           node --check js/advanced-studio.js
-          node --check js/repair.js\n      - name: Check account and feedback script\n        run: node --check js/account-feedback.js\n      - name: Check backend syntax\n        run: node --check backend/src/server.js
+          node --check js/repair.js
+          node --check js/account-feedback.js
           node --check backend/src/server.js
