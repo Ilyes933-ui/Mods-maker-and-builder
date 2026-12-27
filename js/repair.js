@@ -235,9 +235,9 @@
   if (converterPane) {
     converterPane.innerHTML = `
       <h2>مركز تحويل وتحليل الملفات</h2>
-      <p>افحص ملفات JAR وZIP وMCPACK وMCADDON. يمكن نقل الصور والموارد المدعومة إلى حزمة موارد للمنصة الأخرى. لا يمكن تحويل كود Java أو منطق Bedrock تلقائياً إلى نظام مود مختلف.</p>
+      <p>افحص ملفات JAR وZIP وMCPACK وMCADDON وMCWORLD. يكتشف المحلل التكسترات والنماذج والأصوات وملفات البيانات والكود، وينقل الموارد التي يمكن التعامل معها بأمان. لا يوجد تحويل آلي شامل لمنطق كل مود بين Java وBedrock.</p>
       <div class="form-grid">
-        <label>ملف المصدر<input id="convertInput" type="file" accept=".jar,.zip,.mcpack,.mcaddon,application/zip"></label>
+        <label>ملف المصدر<input id="convertInput" type="file" accept=".jar,.zip,.mcpack,.mcaddon,.mcworld,application/zip"></label>
         <label>المنصة الناتجة<select id="convertTarget"><option value="bedrock">Bedrock · MCPACK (حزمة موارد فقط)</option><option value="java">Java · Resource Pack ZIP (موارد فقط)</option></select></label>
         <label>إصدار Java pack_format<input id="convertPackFormat" type="number" min="1" max="100" value="34"></label>
         <label>أقل إصدار Bedrock<input id="convertBedrockVersion" value="1.20.0" placeholder="1.20.0"></label>
@@ -245,11 +245,11 @@
       <div class="actions"><button class="primary" id="inspectArchive">فحص الملف</button><button id="buildConvertedPack" disabled>إنشاء الحزمة الناتجة</button></div>
       <div id="convertSummary" class="preview">لم يتم اختيار ملف بعد.</div>
       <p class="status" id="convertStatus" aria-live="polite"></p>
-      <p class="muted">التحويل الحالي ينقل تكسترات وملفات موارد متوافقة فقط. ملفات .class وملفات السلوك والسكربتات والتبعيات تحتاج إعادة برمجة واختبار يدوي، ولا تُعرض على أنها محوّلة.</p>`;
+      <p class="muted">التحويل الحالي ينشئ حزمة موارد من الصور التي يتعرف عليها. يحلل بقية الملفات ويضعها في تقرير التوافق؛ ملفات Java bytecode وواجهات Forge/Fabric وسكربتات Bedrock لا تتحول تلقائياً إلى نظام آخر.</p>`;
     let archive=null, sourceName="";
     const input=$("convertInput"), inspect=$("inspectArchive"), build=$("buildConvertedPack");
     inspect.addEventListener("click",async()=>{
-      const file=input.files?.[0];if(!file){say("convertStatus","اختر ملف JAR أو ZIP أو MCPACK أو MCADDON أولاً.");return;}
+      const file=input.files?.[0];if(!file){say("convertStatus","اختر ملف JAR أو ZIP أو MCPACK أو MCADDON أو MCWORLD أولاً.");return;}
       if(!window.JSZip){say("convertStatus","مكتبة ZIP لم تُحمّل. أعد المحاولة بعد الاتصال بالإنترنت.");return;}
       if(file.size>150*1024*1024){say("convertStatus","حجم الملف يتجاوز الحد المحلي 150MB.");return;}
       inspect.disabled=true;say("convertStatus","جارٍ فحص الملفات...");
