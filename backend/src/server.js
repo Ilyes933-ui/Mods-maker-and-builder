@@ -55,7 +55,9 @@ function customModels() {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
-    return parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string" && typeof m.provider === "string").slice(0, 50);
+    const valid = parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string" && typeof m.provider === "string");
+    // Ignore a leftover one-model Gemini setting from the old deployment; the live ten-model catalog is the default.
+    return valid.length >= 10 ? valid.slice(0, 10) : null;
   } catch {
     return null;
   }
