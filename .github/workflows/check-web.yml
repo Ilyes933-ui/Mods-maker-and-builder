@@ -22,5 +22,6 @@ jobs:
           node --check js/ai-client.js
           node --check js/advanced-studio.js
           node --check js/repair.js
+          node --check js/converter-engine.js
           node --check js/account-feedback.js
           node --check backend/src/server.js
