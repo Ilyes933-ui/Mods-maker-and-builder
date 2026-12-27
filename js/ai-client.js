@@ -76,7 +76,7 @@
         body: JSON.stringify({
           models: chosenModels.slice(0, 10),
           system: "You are a careful Minecraft modding assistant. State assumptions and compatibility limits.",
-          message: "Task: " + task + "\\n\\nUser request:\\n" + idea
+          message: "Task: " + task + "\n\nUser request:\n" + idea
         })
       });
       const payload = await response.json().catch(() => ({}));
