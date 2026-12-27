@@ -215,3 +215,5 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(port, () => console.log("Mods Maker & Builder API listening on " + port));
+
+// MMB feedback/auth routes will be installed in the next deployment.
