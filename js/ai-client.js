@@ -59,6 +59,38 @@
     }
   });
 
+
+  const compareButton = $("comparePrompts");
+  if (compareButton) compareButton.onclick = async () => {
+    const base = baseUrl();
+    const idea = $("aiPrompt").value.trim();
+    const task = $("aiTask").selectedOptions[0]?.textContent || "Minecraft development";
+    const chosenModels = Array.from(modelSelect.options).map((option) => option.value).filter(Boolean);
+    if (!connected || !chosenModels.length) { setStatus("اتصل بالخادم وحمّل النماذج أولاً."); return; }
+    if (!idea) { setStatus("اكتب تفاصيل المهمة أولاً."); return; }
+    setBusy(true);
+    $("aiOutput").textContent = "جارٍ إرسال الطلب إلى النماذج المحددة...";
+    try {
+      const response = await fetch(base + "/api/ai/compare", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          models: chosenModels.slice(0, 10),
+          system: "You are a careful Minecraft modding assistant. State assumptions and compatibility limits.",
+          message: "Task: " + task + "\\n\\nUser request:\\n" + idea
+        })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.details || payload.error || "HTTP " + response.status);
+      $("aiOutput").textContent = (payload.results || []).map((item) =>
+        "=== " + item.model + " ===\\n" + (item.answer || ("Error: " + item.error))
+      ).join("\\n\\n");
+      setStatus("اكتملت المقارنة: " + (payload.count || 0) + " نماذج.");
+    } catch (error) {
+      $("aiOutput").textContent = "تعذرت المقارنة: " + error.message;
+      setStatus("تحقق من اتصال الخادم وإعداد مزود النماذج.");
+    } finally { setBusy(false); }
+  };
+
   sendButton.addEventListener("click", async () => {
     const base = baseUrl();
     const model = modelSelect.value;
