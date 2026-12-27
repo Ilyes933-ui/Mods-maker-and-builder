@@ -6,8 +6,7 @@ import rateLimit from "express-rate-limit";
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const allowedOrigins = (process.env.CORS_ORIGINS || "")
-  .split(",").map((x) => x.trim()).filter(Boolean);
+const allowedOrigins = (process.env.CORS_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean);
 
 app.disable("x-powered-by");
 app.use(helmet());
@@ -24,101 +23,117 @@ const models = (() => {
   try {
     const parsed = JSON.parse(process.env.AI_MODELS_JSON || "[]");
     return Array.isArray(parsed) ? parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string") : [];
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 })();
+
+function providerSettings(provider) {
+  switch ((provider || "compatible").toLowerCase()) {
+    case "openai": return { key: process.env.OPENAI_API_KEY, base: process.env.OPENAI_API_BASE_URL || "https://api.openai.com/v1", kind: "openai" };
+    case "xai":
+    case "grok": return { key: process.env.XAI_API_KEY, base: process.env.XAI_API_BASE_URL || "https://api.x.ai/v1", kind: "openai" };
+    case "deepseek": return { key: process.env.DEEPSEEK_API_KEY, base: process.env.DEEPSEEK_API_BASE_URL || "https://api.deepseek.com", kind: "openai" };
+    case "anthropic":
+    case "claude": return { key: process.env.ANTHROPIC_API_KEY, base: process.env.ANTHROPIC_API_BASE_URL || "https://api.anthropic.com/v1", kind: "anthropic" };
+    case "google":
+    case "gemini": return { key: process.env.GEMINI_API_KEY, base: process.env.GEMINI_API_BASE_URL || "https://generativelanguage.googleapis.com/v1beta", kind: "gemini" };
+    default: return { key: process.env.AI_API_KEY, base: process.env.AI_API_BASE_URL, kind: "openai" };
+  }
+}
+
+function configured(model) {
+  const settings = providerSettings(model.provider);
+  return Boolean(settings.key && settings.base);
+}
+
+async function callModel(model, message, system) {
+  const settings = providerSettings(model.provider);
+  if (!settings.key || !settings.base) throw new Error("This model provider is not configured on the server.");
+  const base = settings.base.replace(/\/$/, "");
+  const headers = { "Content-Type": "application/json" };
+  let url, body;
+
+  if (settings.kind === "anthropic") {
+    url = base + "/messages";
+    headers["x-api-key"] = settings.key;
+    headers["anthropic-version"] = "2023-06-01";
+    body = {
+      model: model.id, max_tokens: 4096,
+      ...(system ? { system: system.slice(0, 4000) } : {}),
+      messages: [{ role: "user", content: message }]
+    };
+  } else if (settings.kind === "gemini") {
+    const modelId = model.id.replace(/^models\//, "");
+    url = base + "/models/" + encodeURIComponent(modelId) + ":generateContent?key=" + encodeURIComponent(settings.key);
+    body = {
+      ...(system ? { systemInstruction: { parts: [{ text: system.slice(0, 4000) }] } } : {}),
+      contents: [{ role: "user", parts: [{ text: message }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 4096 }
+    };
+  } else {
+    url = base + "/chat/completions";
+    headers.Authorization = "Bearer " + settings.key;
+    body = {
+      model: model.id,
+      messages: [
+        ...(system ? [{ role: "system", content: system.slice(0, 4000) }] : []),
+        { role: "user", content: message }
+      ],
+      temperature: 0.2
+    };
+  }
+
+  const upstream = await fetch(url, {
+    method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000)
+  });
+  const payload = await upstream.json().catch(() => ({}));
+  if (!upstream.ok) {
+    const detail = payload.error?.message || payload.message || "Provider request failed (" + upstream.status + ").";
+    throw new Error(String(detail).slice(0, 500));
+  }
+  let answer = "";
+  if (settings.kind === "anthropic") answer = (payload.content || []).filter((part) => part.type === "text").map((part) => part.text).join("\n");
+  else if (settings.kind === "gemini") answer = (payload.candidates?.[0]?.content?.parts || []).map((part) => part.text || "").join("\n");
+  else answer = payload.choices?.[0]?.message?.content || "";
+  if (typeof answer !== "string" || !answer.trim()) throw new Error("Provider returned no text answer.");
+  return answer;
+}
 
 app.get("/health", (_req, res) => {
   res.json({ ok: true, service: "mods-maker-builder-api", timestamp: new Date().toISOString() });
 });
 
 app.get("/api/ai/models", (_req, res) => {
-  res.json({ models, configured: Boolean(process.env.AI_API_BASE_URL && process.env.AI_API_KEY) });
+  const available = models.map((m) => ({
+    id: m.id, name: m.name, provider: m.provider || "compatible", configured: configured(m)
+  }));
+  res.json({ models: available, configured: available.some((m) => m.configured) });
 });
 
 app.post("/api/ai/chat", async (req, res) => {
   const { message, model, system } = req.body || {};
-  if (typeof message !== "string" || !message.trim()) {
-    return res.status(400).json({ error: "message must be a non-empty string" });
-  }
+  if (typeof message !== "string" || !message.trim()) return res.status(400).json({ error: "message must be a non-empty string" });
   if (message.length > 20_000) return res.status(413).json({ error: "message is too long" });
-
-  const baseUrl = process.env.AI_API_BASE_URL;
-  const apiKey = process.env.AI_API_KEY;
-  if (!baseUrl || !apiKey) {
-    return res.status(503).json({ error: "AI provider is not configured on the server yet." });
-  }
-
-  const selected = models.find((m) => m.id === model);
-  const modelId = selected?.id || process.env.AI_DEFAULT_MODEL;
-  if (!modelId) return res.status(400).json({ error: "No valid model is configured." });
-
+  const selected = models.find((m) => m.id === model) || models.find((m) => m.id === process.env.AI_DEFAULT_MODEL);
+  if (!selected) return res.status(400).json({ error: "No valid model is configured." });
   try {
-    const endpoint = baseUrl.replace(/\/$/, "") + "/chat/completions";
-    const upstream = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: modelId,
-        messages: [
-          ...(typeof system === "string" && system.trim() ? [{ role: "system", content: system.slice(0, 4000) }] : []),
-          { role: "user", content: message }
-        ],
-        temperature: 0.2
-      }),
-      signal: AbortSignal.timeout(60_000)
-    });
-    const payload = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      return res.status(502).json({ error: "AI provider request failed", providerStatus: upstream.status, details: payload.error?.message || "The provider returned an error." });
-    }
-    const answer = payload.choices?.[0]?.message?.content;
-    if (typeof answer !== "string") return res.status(502).json({ error: "The provider response did not contain a text answer." });
-    return res.json({ answer, model: modelId });
+    const answer = await callModel(selected, message, typeof system === "string" ? system : "");
+    return res.json({ answer, model: selected.id, provider: selected.provider || "compatible" });
   } catch (error) {
-    return res.status(502).json({ error: "Could not reach the AI provider.", details: error.name === "TimeoutError" ? "Request timed out." : "Check server logs and provider settings." });
+    return res.status(502).json({ error: "AI provider request failed.", details: error.name === "TimeoutError" ? "Request timed out." : error.message });
   }
 });
 
-
 app.post("/api/ai/compare", async (req, res) => {
   const { message, system } = req.body || {};
-  if (typeof message !== "string" || !message.trim()) {
-    return res.status(400).json({ error: "message must be a non-empty string" });
-  }
+  if (typeof message !== "string" || !message.trim()) return res.status(400).json({ error: "message must be a non-empty string" });
   if (message.length > 20_000) return res.status(413).json({ error: "message is too long" });
-  const baseUrl = process.env.AI_API_BASE_URL;
-  const apiKey = process.env.AI_API_KEY;
-  if (!baseUrl || !apiKey) {
-    return res.status(503).json({ error: "AI provider is not configured on the server yet." });
-  }
   const requested = Array.isArray(req.body.models) ? req.body.models : models.map((m) => m.id);
-  const selected = [...new Set(requested.filter((id) => typeof id === "string" && models.some((m) => m.id === id)))].slice(0, 10);
+  const selected = [...new Set(requested.filter((id) => typeof id === "string"))]
+    .map((id) => models.find((m) => m.id === id)).filter((m) => m && configured(m)).slice(0, 10);
   if (!selected.length) return res.status(400).json({ error: "No configured models were selected." });
-
-  const results = await Promise.all(selected.map(async (modelId) => {
-    try {
-      const upstream = await fetch(baseUrl.replace(/\/$/, "") + "/chat/completions", {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [
-            ...(typeof system === "string" && system.trim() ? [{ role: "system", content: system.slice(0, 4000) }] : []),
-            { role: "user", content: message }
-          ],
-          temperature: 0.2
-        }),
-        signal: AbortSignal.timeout(60_000)
-      });
-      const payload = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) return { model: modelId, error: payload.error?.message || "Provider request failed (" + upstream.status + ")." };
-      const answer = payload.choices?.[0]?.message?.content;
-      return typeof answer === "string" ? { model: modelId, answer } : { model: modelId, error: "No text answer returned." };
-    } catch (error) {
-      return { model: modelId, error: error.name === "TimeoutError" ? "Request timed out." : "Could not reach provider." };
-    }
+  const results = await Promise.all(selected.map(async (model) => {
+    try { return { model: model.id, name: model.name, provider: model.provider || "compatible", answer: await callModel(model, message, typeof system === "string" ? system : "") }; }
+    catch (error) { return { model: model.id, name: model.name, provider: model.provider || "compatible", error: error.name === "TimeoutError" ? "Request timed out." : error.message }; }
   }));
   return res.json({ results, count: results.length });
 });
@@ -128,4 +143,4 @@ app.use((err, _req, res, _next) => {
   return res.status(400).json({ error: "Invalid request." });
 });
 
-app.listen(port, () => console.log(`Mods Maker & Builder API listening on ${port}`));
+app.listen(port, () => console.log("Mods Maker & Builder API listening on " + port));
