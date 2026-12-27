@@ -11,6 +11,10 @@ services:
         value: production
       - key: CORS_ORIGINS
         value: https://ilyes933-ui.github.io
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_SITE_URL
+        value: https://ilyes933-ui.github.io/Mods-maker-and-builder/
       - key: AI_API_BASE_URL
         sync: false
       - key: AI_API_KEY
