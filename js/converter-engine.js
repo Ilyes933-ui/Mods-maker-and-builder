@@ -71,7 +71,9 @@ inspect.addEventListener("click",async()=>{
  try{
   archive=await JSZip.loadAsync(file,{checkCRC32:false});sourceFile=file;
   const paths=Object.keys(archive.files).filter(p=>!archive.files[p].dir);
-  if(paths.length>30000)throw new Error("الأرشيف يحتوي على عدد ملفات أكبر من الحد المسموح (30000).");\n  const expanded=paths.reduce((sum,p)=>sum+(Number(archive.files[p]._data?.uncompressedSize)||0),0);\n  if(expanded>500*1024*1024)throw new Error("الحجم بعد فك الضغط يتجاوز 500MB؛ تم إيقاف التحليل لحماية المتصفح.");
+  if(paths.length>30000)throw new Error("الأرشيف يحتوي على عدد ملفات أكبر من الحد المسموح (30000).");
+  const expanded=paths.reduce((sum,p)=>sum+(Number(archive.files[p]._data?.uncompressedSize)||0),0);
+  if(expanded>500*1024*1024)throw new Error("الحجم بعد فك الضغط يتجاوز 500MB؛ تم إيقاف التحليل لحماية المتصفح.");
   inventory=inspectNames(paths);
   const counts={total:paths.length,textures:inventory.textures.length,sounds:inventory.sounds.length,models:inventory.models.length,gameplayData:inventory.gameplay.length,code:inventory.code.length,metadata:inventory.metadata.length,other:inventory.other.length};
   const notes=[];
@@ -111,12 +113,14 @@ build.addEventListener("click",async()=>{
     const original=await archive.file(p).async("blob");
     const png=ext(p)==="png"?original:await imageAsPng(original,p);
     const output="textures/"+group+"/"+key+".png";putUnique(output,png);copied++;
-    if(group==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+key};\n    if(group==="items")bedrockItems[key]={textures:"textures/items/"+key};
+    if(group==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+key};
+    if(group==="items")bedrockItems[key]={textures:"textures/items/"+key};
    }
    for(const p of inventory.sounds){if(ext(p)==="ogg"){const m=p.match(/sounds?\\/(.+)$/i),inner=m?m[1]:p.split("/").pop();out.file("sounds/"+inner,await getBytes(p));copied++}else{review.file("sounds-review/"+p,await getBytes(p));skipped++}}
    const version=($("convertBedrockVersion").value||"1.20.0").match(/^\d+\.\d+\.\d+$/)?.[0]||"1.20.0";
    out.file("manifest.json",JSON.stringify({format_version:2,header:{name:sourceBase+" Resources",description:"Resource assets extracted by Mods Maker and Builder. Review atlas mappings.",uuid:uuid(),version:[1,0,0],min_engine_version:version.split(".").map(Number)},modules:[{type:"resources",uuid:uuid(),version:[1,0,0]}]},null,2));
-   if(Object.keys(bedrockTerrain).length)out.file("textures/terrain_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:bedrockTerrain},null,2));\n   if(Object.keys(bedrockItems).length)out.file("textures/item_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.items",texture_data:bedrockItems},null,2));
+   if(Object.keys(bedrockTerrain).length)out.file("textures/terrain_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:bedrockTerrain},null,2));
+   if(Object.keys(bedrockItems).length)out.file("textures/item_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.items",texture_data:bedrockItems},null,2));
    if(inventory.models.length)for(const p of inventory.models.slice(0,3000))review.file("models-review/"+p,await getBytes(p));
    if(inventory.gameplay.length)for(const p of inventory.gameplay.slice(0,3000))review.file("gameplay-review/"+p,await getBytes(p));
    out.file("MMB-CONVERSION-REPORT.txt",reportText(sourceFile.name,"Bedrock resource pack",analysis.counts,copied,inventory.models.length+inventory.gameplay.length+inventory.code.length,analysis.notes));
