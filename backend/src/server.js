@@ -26,8 +26,12 @@ const DEFAULT_AI_MODELS = [
 const models = (() => {
   try {
     const raw = process.env.AI_MODELS_JSON;
-    const parsed = raw && raw.trim() ? JSON.parse(raw) : DEFAULT_AI_MODELS;
-    return Array.isArray(parsed) ? parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string") : DEFAULT_AI_MODELS;
+    const parsed = raw && raw.trim() ? JSON.parse(raw) : [];
+    const valid = Array.isArray(parsed)
+      ? parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string" && typeof m.provider === "string")
+      : [];
+    // An empty JSON array ("[]") is treated like an unset value so the starter model remains visible.
+    return valid.length ? valid : DEFAULT_AI_MODELS;
   } catch { return DEFAULT_AI_MODELS; }
 })();
 
