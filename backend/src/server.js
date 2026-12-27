@@ -81,6 +81,48 @@ app.post("/api/ai/chat", async (req, res) => {
   }
 });
 
+
+app.post("/api/ai/compare", async (req, res) => {
+  const { message, system } = req.body || {};
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({ error: "message must be a non-empty string" });
+  }
+  if (message.length > 20_000) return res.status(413).json({ error: "message is too long" });
+  const baseUrl = process.env.AI_API_BASE_URL;
+  const apiKey = process.env.AI_API_KEY;
+  if (!baseUrl || !apiKey) {
+    return res.status(503).json({ error: "AI provider is not configured on the server yet." });
+  }
+  const requested = Array.isArray(req.body.models) ? req.body.models : models.map((m) => m.id);
+  const selected = [...new Set(requested.filter((id) => typeof id === "string" && models.some((m) => m.id === id)))].slice(0, 10);
+  if (!selected.length) return res.status(400).json({ error: "No configured models were selected." });
+
+  const results = await Promise.all(selected.map(async (modelId) => {
+    try {
+      const upstream = await fetch(baseUrl.replace(/\/$/, "") + "/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: modelId,
+          messages: [
+            ...(typeof system === "string" && system.trim() ? [{ role: "system", content: system.slice(0, 4000) }] : []),
+            { role: "user", content: message }
+          ],
+          temperature: 0.2
+        }),
+        signal: AbortSignal.timeout(60_000)
+      });
+      const payload = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) return { model: modelId, error: payload.error?.message || "Provider request failed (" + upstream.status + ")." };
+      const answer = payload.choices?.[0]?.message?.content;
+      return typeof answer === "string" ? { model: modelId, answer } : { model: modelId, error: "No text answer returned." };
+    } catch (error) {
+      return { model: modelId, error: error.name === "TimeoutError" ? "Request timed out." : "Could not reach provider." };
+    }
+  }));
+  return res.json({ results, count: results.length });
+});
+
 app.use((err, _req, res, _next) => {
   if (err.message === "Origin is not allowed by CORS") return res.status(403).json({ error: err.message });
   return res.status(400).json({ error: "Invalid request." });
