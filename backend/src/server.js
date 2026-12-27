@@ -224,7 +224,7 @@ app.post("/api/feedback", async (req, res) => {
   try {
     const response = await fetch("https://api.github.com/repos/"+(process.env.GITHUB_FEEDBACK_REPO||"Ilyes933-ui/Mods-maker-and-builder")+"/issues", {
       method:"POST",headers:{"Authorization":"Bearer "+process.env.GITHUB_FEEDBACK_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
-      body:JSON.stringify({title,body,labels:["user-feedback"]}),signal:AbortSignal.timeout(12000)
+      body:JSON.stringify({title,body}),signal:AbortSignal.timeout(12000)
     });
     const data=await response.json().catch(()=>({}));
     if(!response.ok)return res.status(502).json({error:"Could not submit feedback to the issue tracker.",details:data.message||response.status});
