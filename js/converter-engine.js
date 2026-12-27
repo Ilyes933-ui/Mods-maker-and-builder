@@ -105,13 +105,16 @@ build.addEventListener("click",async()=>{
   if(target==="audit"){
    for(const p of analysis.paths.slice(0,5000)){if(classify(p)!=="code"&&classify(p)!=="textures")continue;review.file("source/"+p,await getBytes(p));}
    review.file("README.txt","Compatibility review bundle. Files copied here are source references only and are not converted into working game logic. See conversion-report.txt.");
+   out.file("MMB-CONVERSION-REPORT.txt",reportText(sourceFile.name,"Compatibility audit only",analysis.counts,0,analysis.counts.models+analysis.counts.gameplayData+analysis.counts.code,analysis.notes));
+   await download(sourceBase+"-compatibility-review.zip",await out.generateAsync({type:"blob"}));
   }else if(target==="java-bedrock"){
    for(const p of inventory.textures){
     const ns=p.match(/assets\/([^/]+)\/textures\/(.+)$/i),base=p.split("/").pop();
     const inner=ns?ns[2]:base,parts=inner.split("/"),group=(parts[0]==="block"||parts[0]==="blocks"||parts[0]==="terrain")?"blocks":(parts[0]==="item"||parts[0]==="items")?"items":parts[0]==="particle"?"particle":"entity";
     const key=safe(inner.replace(/\.(png|tga|jpg|jpeg|webp)$/i,"").replace(/\//g,"_"));
     const original=await archive.file(p).async("blob");
-    const png=ext(p)==="png"?original:await imageAsPng(original,p);
+    let png;try{png=ext(p)==="png"?original:await imageAsPng(original,p)}catch(error){review.file("unsupported-images/"+p,await getBytes(p));skipped++;continue}
+    const output="textures/"+group+"/"+key+".png";putUnique(output,png);copied++;
     const output="textures/"+group+"/"+key+".png";putUnique(output,png);copied++;
     if(group==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+key};
     if(group==="items")bedrockItems[key]={textures:"textures/items/"+key};
@@ -127,7 +130,8 @@ build.addEventListener("click",async()=>{
    await download(sourceBase+"-bedrock-resources.mcpack",await out.generateAsync({type:"blob"}));
   }else{
    for(const p of inventory.textures){
-    const match=p.match(/textures\/(.+)$/i),inner=match?match[1]:p.split("/").pop(),png=ext(p)==="png"?await archive.file(p).async("uint8array"):await imageAsPng(await archive.file(p).async("blob"),p);
+    const match=p.match(/textures\/(.+)$/i),inner=match?match[1]:p.split("/").pop();let png;try{png=ext(p)==="png"?await archive.file(p).async("uint8array"):await imageAsPng(await archive.file(p).async("blob"),p)}catch(error){review.file("unsupported-images/"+p,await getBytes(p));skipped++;continue}
+    putUnique("assets/mmb/textures/"+inner.replace(/\.(tga|jpg|jpeg|webp)$/i,".png"),png);copied++;
     putUnique("assets/mmb/textures/"+inner.replace(/\.(tga|jpg|jpeg|webp)$/i,".png"),png);copied++;
    }
    for(const p of inventory.sounds){const m=p.match(/sounds?\/(.+)$/i),inner=m?m[1]:p.split("/").pop();putUnique("assets/mmb/sounds/"+inner,await getBytes(p));copied++}
