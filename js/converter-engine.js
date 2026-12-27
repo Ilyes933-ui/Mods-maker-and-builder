@@ -78,7 +78,7 @@ inspect.addEventListener("click",async()=>{
   if(inventory.code.length)notes.push(inventory.code.length+" ملف كود/bytecode لا يمكن تحويله تلقائياً.");
   if(inventory.models.length)notes.push(inventory.models.length+" ملف نموذج أو animation يحتاج إعادة ربط يدوية بين نظامي Java وBedrock.");
   if(inventory.gameplay.length)notes.push(inventory.gameplay.length+" ملف وصفة/وظيفة/loot يحتاج تحويل منطق يدوياً.");
-  if(inventory.sounds.length)notes.push("الأصوات يمكن نقل ملفاتها، لكن تعريفات sounds.json وsound events قد تحتاج إعادة كتابة.");
+  if(inventory.sounds.length)notes.push("ملفات الصوت تُنقل عند توافق الصيغة، لكن sound_definitions.json أو sounds.json وربط أحداث الصوت يحتاجان مراجعة يدوية.");
   if(!inventory.textures.length)notes.push("لم يتم العثور على صور ضمن مسارات textures المعروفة.");
   analysis={counts,notes,paths};
   const summary="المصدر: "+file.name+"\nالحجم: "+(file.size/1024/1024).toFixed(2)+" MB\n\n"+Object.entries(counts).map(([k,v])=>k+": "+v).join("\n")+"\n\nملاحظات التوافق:\n"+(notes.map(n=>"- "+n).join("\n")||"لا توجد ملاحظات إضافية.")+"\n\nأمثلة ملفات تحتاج مراجعة:\n"+[...inventory.models,...inventory.gameplay,...inventory.code].slice(0,30).join("\n");
