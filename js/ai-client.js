@@ -1,0 +1,99 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const urlInput = $("aiBackendUrl");
+  const status = $("aiConnectionStatus");
+  const modelSelect = $("aiModel");
+  const connectButton = $("connectAiBackend");
+  const sendButton = $("sendAiRequest");
+  if (!urlInput || !status || !modelSelect || !connectButton || !sendButton) return;
+
+  const savedUrl = localStorage.getItem("mmb-ai-backend-url") || "";
+  urlInput.value = savedUrl;
+  let connected = false;
+
+  function baseUrl() {
+    return urlInput.value.trim().replace(/\/$/, "");
+  }
+  function setStatus(message) {
+    status.textContent = message;
+  }
+  function setBusy(busy) {
+    connectButton.disabled = busy;
+    sendButton.disabled = busy;
+  }
+
+  connectButton.addEventListener("click", async () => {
+    const base = baseUrl();
+    if (!/^https?:\/\//i.test(base)) {
+      setStatus("أدخل رابط خادم صحيحاً يبدأ بـ https://");
+      return;
+    }
+    setBusy(true);
+    connected = false;
+    setStatus("جارٍ اختبار الاتصال...");
+    try {
+      const health = await fetch(base + "/health");
+      if (!health.ok) throw new Error("تعذر الوصول إلى مسار health.");
+      const data = await fetch(base + "/api/ai/models");
+      if (!data.ok) throw new Error("الخادم يعمل لكن تعذر تحميل قائمة النماذج.");
+      const payload = await data.json();
+      const models = Array.isArray(payload.models) ? payload.models : [];
+      modelSelect.innerHTML = "";
+      if (!models.length) {
+        modelSelect.add(new Option("لم تُضف نماذج إلى إعدادات الخادم", ""));
+        connected = true;
+        localStorage.setItem("mmb-ai-backend-url", base);
+        setStatus("الخادم متصل، لكن لم تُضف نماذج فعلية في AI_MODELS_JSON بعد.");
+        return;
+      }
+      models.forEach((m) => modelSelect.add(new Option(m.name + (m.provider ? " · " + m.provider : ""), m.id)));
+      connected = Boolean(payload.configured);
+      localStorage.setItem("mmb-ai-backend-url", base);
+      setStatus(payload.configured
+        ? "تم الاتصال وتحميل " + models.length + " نموذجاً من إعدادات الخادم."
+        : "الخادم متصل، لكن مفتاح مزود الذكاء الاصطناعي غير مضبوط على الخادم.");
+    } catch (error) {
+      setStatus("فشل الاتصال: " + error.message + " تحقق من رابط الخادم وإعداد CORS.");
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  sendButton.addEventListener("click", async () => {
+    const base = baseUrl();
+    const model = modelSelect.value;
+    const idea = $("aiPrompt").value.trim();
+    const task = $("aiTask").selectedOptions[0]?.textContent || "مساعدة في Minecraft";
+    if (!connected || !model) {
+      setStatus("اتصل بالخادم أولاً واختر نموذجاً مضبوطاً.");
+      return;
+    }
+    if (!idea) {
+      setStatus("اكتب تفاصيل المهمة أولاً.");
+      return;
+    }
+    setBusy(true);
+    $("aiOutput").textContent = "جارٍ إرسال الطلب...";
+    setStatus("يتم الاتصال بمزود الذكاء الاصطناعي...");
+    try {
+      const response = await fetch(base + "/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          system: "You are a careful Minecraft modding assistant. Ask for missing edition, version, loader, and platform details. Never claim compatibility without evidence.",
+          message: "Task: " + task + "\n\nUser request:\n" + idea
+        })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.details || payload.error || "HTTP " + response.status);
+      $("aiOutput").textContent = payload.answer || "لم يرجع النموذج إجابة نصية.";
+      setStatus("وصل الرد من النموذج: " + (payload.model || model));
+    } catch (error) {
+      $("aiOutput").textContent = "تعذر تنفيذ الطلب. " + error.message;
+      setStatus("فشل الطلب؛ تحقق من إعدادات الخادم ومزود النموذج.");
+    } finally {
+      setBusy(false);
+    }
+  });
+})();
