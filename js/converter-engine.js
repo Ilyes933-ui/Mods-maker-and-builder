@@ -115,7 +115,6 @@ build.addEventListener("click",async()=>{
     const original=await archive.file(p).async("blob");
     let png;try{png=ext(p)==="png"?original:await imageAsPng(original,p)}catch(error){review.file("unsupported-images/"+p,await getBytes(p));skipped++;continue}
     const output="textures/"+group+"/"+key+".png";putUnique(output,png);copied++;
-    const output="textures/"+group+"/"+key+".png";putUnique(output,png);copied++;
     if(group==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+key};
     if(group==="items")bedrockItems[key]={textures:"textures/items/"+key};
    }
