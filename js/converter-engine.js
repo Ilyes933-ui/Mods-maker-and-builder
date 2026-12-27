@@ -132,7 +132,6 @@ build.addEventListener("click",async()=>{
    for(const p of inventory.textures){
     const match=p.match(/textures\/(.+)$/i),inner=match?match[1]:p.split("/").pop();let png;try{png=ext(p)==="png"?await archive.file(p).async("uint8array"):await imageAsPng(await archive.file(p).async("blob"),p)}catch(error){review.file("unsupported-images/"+p,await getBytes(p));skipped++;continue}
     putUnique("assets/mmb/textures/"+inner.replace(/\.(tga|jpg|jpeg|webp)$/i,".png"),png);copied++;
-    putUnique("assets/mmb/textures/"+inner.replace(/\.(tga|jpg|jpeg|webp)$/i,".png"),png);copied++;
    }
    for(const p of inventory.sounds){const m=p.match(/sounds?\/(.+)$/i),inner=m?m[1]:p.split("/").pop();putUnique("assets/mmb/sounds/"+inner,await getBytes(p));copied++}
    out.file("pack.mcmeta",JSON.stringify({pack:{pack_format:Math.max(1,Math.min(100,Number($("convertPackFormat").value)||34)),description:"Resource assets extracted from "+sourceFile.name+" — review namespaces and references."}},null,2));
