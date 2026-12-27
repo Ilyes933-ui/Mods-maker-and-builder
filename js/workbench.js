@@ -38,3 +38,46 @@ $("allVersions").addEventListener("change",e=>{if(e.target.checked){$("addAllTar
 $("exportTargets").onclick=()=>{if(!supportTargets.length){vstatus.textContent="أضف إصداراً واحداً على الأقل.";return}download("minecraft-support-matrix.json",JSON.stringify({format:"mmb-support-matrix-v1",targets:supportTargets,generatedAt:new Date().toISOString(),note:"Targets are compatibility goals, not proof that one universal mod binary runs on every edition."},null,2))};
 renderTargets();
 })();
+/* MMB shared 3D model + animation studio */
+(()=>{
+ const $=id=>document.getElementById(id); if(!$("modelViewport")) return;
+ const parts=[{name:"body",position:[0,0,0],size:[1,1.5,.6],color:"#70b85a"}];
+ let selected=0,frames=[],playing=false,playStart=0,playFrame=0,scene,camera,renderer,root,meshes=[],drag=null;
+ const say=m=>$("modelStatus").textContent=m;
+ function rebuild(){
+  if(!window.THREE){$("modelViewStatus").textContent="تعذر تحميل مكتبة العرض ثلاثي الأبعاد؛ تحقق من الاتصال.";return}
+  if(!scene){scene=new THREE.Scene();scene.background=new THREE.Color(0x172033);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(3,2.5,4);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));$("modelViewport").appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x526078,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(4,6,5);scene.add(light);root=new THREE.Group();scene.add(root);
+   const grid=new THREE.GridHelper(6,12,0x64748b,0x334155);scene.add(grid);
+   renderer.domElement.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+   renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;root.rotation.y+=(e.clientX-drag.x)*.01;root.rotation.x+=(e.clientY-drag.y)*.01;drag={x:e.clientX,y:e.clientY}});
+   renderer.domElement.addEventListener("pointerup",()=>drag=null);renderer.domElement.addEventListener("pointercancel",()=>drag=null);
+   window.addEventListener("resize",resize);animate();
+  }
+  while(root.children.length)root.remove(root.children[0]);meshes=[];
+  parts.forEach((p,i)=>{const g=new THREE.BoxGeometry(...p.size);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.color,roughness:.8}));m.position.set(...p.position);m.userData.index=i;root.add(m);meshes.push(m)});
+  resize();refreshPartSelect();
+ }
+ function resize(){if(!renderer)return;const w=$("modelViewport").clientWidth||500,h=Math.max(300,Math.min(520,w*.72));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ function animate(){requestAnimationFrame(animate);if(playing&&frames.length){const elapsed=(performance.now()-playStart)/1000;applyTime((playFrame+elapsed)%Math.max(1,frames[frames.length-1].time+.01))}if(renderer)renderer.render(scene,camera)}
+ function refreshPartSelect(){const s=$("modelPart");s.innerHTML="";parts.forEach((p,i)=>s.add(new Option(p.name,i)));s.value=String(selected);$("modelColor").value=parts[selected]?.color||"#70b85a";$("modelScale").value=parts[selected]?.size?.[0]||1}
+ function selectPart(){selected=Number($("modelPart").value)||0;refreshPartSelect()}
+ function setRotation(angle){if(meshes[selected]){const axis=$("animAxis").value;meshes[selected].rotation[axis]=angle*Math.PI/180}}
+ function applyTime(t){if(!frames.length)return;const sorted=[...frames].sort((a,b)=>a.time-b.time);let a=sorted[0],b=sorted[sorted.length-1];for(let i=0;i<sorted.length-1;i++)if(t>=sorted[i].time&&t<=sorted[i+1].time){a=sorted[i];b=sorted[i+1];break}const f=b.time===a.time?0:Math.max(0,Math.min(1,(t-a.time)/(b.time-a.time)));const angle=a.angle+(b.angle-a.angle)*f;selected=a.part;setRotation(angle)}
+ function frameText(){ $("keyframeList").textContent=frames.length?frames.slice().sort((a,b)=>a.time-b.time).map((f,i)=>(i+1)+". "+parts[f.part]?.name+" · "+f.time+"s · "+f.axis+" "+f.angle+"°").join("\n"):"لا توجد إطارات بعد."}
+ function geometry(){return {"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry."+($("modelName").value.trim()||"my_entity"),"texture_width":64,"texture_height":64,"visible_bounds_width":3,"visible_bounds_height":3,"visible_bounds_offset":[0,1,0]},"bones":parts.map((p,i)=>({name:p.name.replace(/[^a-z0-9_]/gi,"_"),pivot:[0,0,0],cubes:[{origin:[p.position[0]-p.size[0]/2,p.position[1]-p.size[1]/2,p.position[2]-p.size[2]/2],size:p.size,uv:[0,0]}]}))}]}}
+ function bedrockAnimation(){const anim={};const grouped={};frames.forEach(f=>{const name=parts[f.part]?.name.replace(/[^a-z0-9_]/gi,"_");(grouped[name]??=[]).push(f)});Object.entries(grouped).forEach(([bone,list])=>{const axis=list[0].axis;anim[bone]={rotation:Object.fromEntries(list.map(f=>[String(f.time),axis==="x"?[f.angle,0,0]:axis==="y"?[0,f.angle,0]:[0,0,f.angle]]))}});return {"format_version":"1.8.0","animations":{"animation."+($("modelName").value.trim()||"my_entity")+".move":{"loop":true,"animation_length":Math.max(1,...frames.map(f=>f.time)),"bones":anim}}}}
+ $("addModelCube").onclick=()=>{parts.push({name:"part_"+(parts.length+1),position:[0,parts.length*.15,0],size:[1,1,1],color:$("modelColor").value});selected=parts.length-1;rebuild();say("تمت إضافة جزء جديد.")};
+ $("removeModelPart").onclick=()=>{if(parts.length<=1){say("يجب أن يحتوي النموذج على جزء واحد على الأقل.");return}parts.splice(selected,1);frames=frames.filter(f=>f.part!==selected).map(f=>({...f,part:f.part>selected?f.part-1:f.part}));selected=0;rebuild();frameText();say("تم حذف الجزء المحدد.")};
+ $("modelPart").onchange=selectPart;$("modelColor").oninput=()=>{parts[selected].color=$("modelColor").value;if(meshes[selected])meshes[selected].material.color.set(parts[selected].color)};
+ $("modelScale").oninput=()=>{const n=Number($("modelScale").value);parts[selected].size=[n,n,n];if(meshes[selected])meshes[selected].scale.set(n/Math.max(.01,meshes[selected].geometry.parameters.width),n/Math.max(.01,meshes[selected].geometry.parameters.height),n/Math.max(.01,meshes[selected].geometry.parameters.depth))};
+ $("animAngle").oninput=()=>setRotation(Number($("animAngle").value));
+ $("addKeyframe").onclick=()=>{frames.push({part:selected,axis:$("animAxis").value,angle:Number($("animAngle").value),time:Math.max(0,Number($("animTime").value)||0)});frameText();say("تمت إضافة إطار الحركة.")};
+ $("playAnimation").onclick=()=>{if(!frames.length){say("أضف إطارين أو أكثر لتجربة الحركة.");return}playing=!playing;if(playing){playStart=performance.now();playFrame=0;$("playAnimation").textContent="إيقاف الحركة"}else{$("playAnimation").textContent="تشغيل / إيقاف";say("تم إيقاف المعاينة.")}};
+ $("modelRotate").onclick=()=>{if(root)root.rotation.set(0,0,0);camera.position.set(3,2.5,4);camera.lookAt(0,0,0)};
+ $("exportBedrockGeometry").onclick=()=>{download(($("modelName").value||"entity")+".geo.json",JSON.stringify(geometry(),null,2));say("تم تصدير ملف Geometry بصيغة Bedrock الأولية.")};
+ $("exportBedrockAnimation").onclick=()=>{download(($("modelName").value||"entity")+".animation.json",JSON.stringify(bedrockAnimation(),null,2));say("تم تصدير ملف Animation بصيغة Bedrock الأولية.")};
+ $("exportJavaModel").onclick=()=>download(($("modelName").value||"entity")+"-java-project.json",JSON.stringify({format:"mmb-java-model-project-v1",target:"java",model:{name:$("modelName").value,parts},animation:{frames},note:"Project interchange data only; integrate with the chosen Java loader and model/animation library."},null,2));
+ $("saveModelProject").onclick=()=>{try{localStorage.setItem("mmb-model-studio",JSON.stringify({name:$("modelName").value,parts,frames}));say("تم حفظ المشروع على هذا الجهاز.")}catch(e){say("تعذر الحفظ في مساحة المتصفح.")}};
+ try{const saved=JSON.parse(localStorage.getItem("mmb-model-studio")||"null");if(saved){if(saved.name)$("modelName").value=saved.name;if(Array.isArray(saved.parts)&&saved.parts.length)parts.splice(0,parts.length,...saved.parts);if(Array.isArray(saved.frames))frames=saved.frames}}catch(e){}
+ rebuild();frameText();
+})();
