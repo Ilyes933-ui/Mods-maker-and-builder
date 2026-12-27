@@ -13,7 +13,7 @@ This is the first deployable backend foundation. GitHub Pages serves only static
 - `AI_API_BASE_URL`: base URL for an OpenAI-compatible API (not including `/chat/completions`).
 - `AI_API_KEY`: secret API key. Set it only in the hosting provider's secret/environment settings.
 - `AI_DEFAULT_MODEL`: exact model identifier accepted by that provider.
-- `AI_MODELS_JSON`: JSON array of model choices exposed to the frontend.
+- `AI_MODELS_JSON`: JSON array of model choices exposed to the frontend. Each item has `id`, `name`, and `provider` (openai, xai, anthropic, gemini, deepseek, or compatible).
 - `CORS_ORIGINS`: comma-separated allowed browser origins.
 
 ## Routes
@@ -21,7 +21,7 @@ This is the first deployable backend foundation. GitHub Pages serves only static
 - `GET /api/ai/models`
 - `POST /api/ai/chat` with `{ "message": "...", "model": "provider/model-id" }`\n- `POST /api/ai/compare` with `{ "message": "...", "models": ["model-a", "model-b"] }`; compares up to 10 model IDs that are explicitly listed in `AI_MODELS_JSON` and uses the same server-side provider credentials.
 
-The initial adapter supports OpenAI-compatible Chat Completions APIs. Anthropic and Gemini require provider-specific adapters and should not be represented as connected until those adapters and credentials are configured.
+Provider adapters are included for OpenAI-compatible OpenAI, xAI/Grok, and DeepSeek APIs, plus native Anthropic/Claude Messages and Google/Gemini generateContent APIs. Each model entry in AI_MODELS_JSON must include its exact provider model ID, display name, and provider value. Only providers with a server-side key are marked configured. Never put provider keys in browser code.
 
 ## Security
 Never place provider keys in GitHub Pages files, browser JavaScript, or committed environment files. Add authentication, persistent database storage, upload scanning, and isolated build workers before enabling public accounts, uploads, marketplace publishing, or compilation.
