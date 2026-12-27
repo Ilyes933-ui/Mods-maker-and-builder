@@ -153,6 +153,10 @@
     if ($("textureFile")) $("textureFile").onchange = null;
     if (sizeSelect) sizeSelect.onchange = null;
     if ($("textureCategory")) $("textureCategory").onchange = null;
+    if ($("textureUndo") && !$("textureRedo")) {
+      const redoButton=document.createElement("button");redoButton.id="textureRedo";redoButton.type="button";redoButton.textContent="إعادة";
+      $("textureUndo").insertAdjacentElement("afterend",redoButton);
+    }
     let drawing = false, last = null, undo = [], redo = [];
     const snapshot = () => {
       undo.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
