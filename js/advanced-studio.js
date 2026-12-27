@@ -66,7 +66,7 @@
   }
 
   // Resource-pack builder: generates real Java resource-pack ZIP or Bedrock .mcpack.
-  if (wb && window.JSZip) {
+  if (wb) {
     const nav = document.querySelector(".wb-tabs");
     const panel = document.createElement("section");
     panel.className = "tool-pane"; panel.id = "pane-packs";
@@ -76,7 +76,7 @@
       <div class="form-grid">
         <label>اسم الحزمة<input id="packName" value="My Minecraft Pack" maxlength="48"></label>
         <label>المنصة<select id="packTarget"><option value="java">Java Edition · ZIP</option><option value="bedrock">Bedrock Edition · MCPACK</option></select></label>
-        <label id="javaFormatWrap">رقم pack_format في Java<input id="javaPackFormat" type="number" min="1" max="100" value="34"></label>
+        <label id="javaFormatWrap">رقم pack_format في Java<input id="javaPackFormat" type="number" min="1" max="100" value="34"></label>\n        <label id="bedrockVersionWrap" hidden>أقل إصدار Bedrock مطلوب<input id="bedrockMinVersion" value="1.20.0" inputmode="numeric" maxlength="16"></label>
         <label>اسم التكسترة<input id="packTextureName" value="my_block" maxlength="48"></label>
         <label>نوع التكسترة<select id="packTextureType"><option value="block">بلوك</option><option value="item">آيتم</option></select></label>
         <label>ملف PNG (اختياري)<input id="packTextureFile" type="file" accept="image/png"></label>
@@ -95,7 +95,7 @@
       });
     }
     let selectedTexture = null;
-    $("packTarget").addEventListener("change", () => { $("javaFormatWrap").hidden = $("packTarget").value !== "java"; });
+    $("packTarget").addEventListener("change", () => { $("javaFormatWrap").hidden = $("packTarget").value !== "java"; $("bedrockVersionWrap").hidden = $("packTarget").value !== "bedrock"; });
     $("packTextureFile").addEventListener("change", async (e) => { selectedTexture = e.target.files[0] || null; });
     $("useCurrentTexture").addEventListener("click", async () => {
       const canvas = $("textureCanvas");
@@ -106,7 +106,7 @@
     $("buildResourcePack").addEventListener("click", async () => {
       const button = $("buildResourcePack");
       try {
-        button.disabled = true; $("packStatus").textContent = "جارٍ تجهيز ملفات الحزمة...";
+        button.disabled = true; $("packStatus").textContent = "جارٍ تجهيز ملفات الحزمة...";\n        if (!window.JSZip) throw new Error("مكتبة ضغط الملفات لم تُحمّل. تحقق من الإنترنت ثم أعد تحميل الصفحة.");
         let imageBlob = selectedTexture;
         if (!imageBlob) {
           const canvas = $("textureCanvas");
@@ -127,7 +127,7 @@
           download(safeName(title) + "-resource-pack.zip", blob);
         } else {
           const headerId = crypto.randomUUID(), moduleId = crypto.randomUUID();
-          zip.file("manifest.json", JSON.stringify({format_version:2,header:{name:title,description,uuid:headerId,version:[1,0,0],min_engine_version:[1,20,0]},modules:[{type:"resources",uuid:moduleId,version:[1,0,0]}]}, null, 2));
+          zip.file("manifest.json", JSON.stringify({format_version:2,header:{name:title,description,uuid:headerId,version:[1,0,0],min_engine_version:(($("bedrockMinVersion").value || "1.20.0").match(/\\d+/g) || ["1","20","0"]).slice(0,3).map(Number)},modules:[{type:"resources",uuid:moduleId,version:[1,0,0]}]}, null, 2));
           zip.file("textures/blocks/" + name + ".png", bytes);
           zip.file("textures/terrain_texture.json", JSON.stringify({resource_pack_name:"MMB Resource Pack",texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:{[name]:{textures:"textures/blocks/"+name}}}, null, 2));
           zip.file("texts/languages.json", JSON.stringify(["en_US"]));
