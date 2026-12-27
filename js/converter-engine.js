@@ -116,7 +116,7 @@ build.addEventListener("click",async()=>{
     if(group==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+key};
     if(group==="items")bedrockItems[key]={textures:"textures/items/"+key};
    }
-   for(const p of inventory.sounds){if(ext(p)==="ogg"){const m=p.match(/sounds?\\/(.+)$/i),inner=m?m[1]:p.split("/").pop();out.file("sounds/"+inner,await getBytes(p));copied++}else{review.file("sounds-review/"+p,await getBytes(p));skipped++}}
+   for(const p of inventory.sounds){if(ext(p)==="ogg"){const m=p.match(/sounds?\/(.+)$/i),inner=m?m[1]:p.split("/").pop();out.file("sounds/"+inner,await getBytes(p));copied++}else{review.file("sounds-review/"+p,await getBytes(p));skipped++}}
    const version=($("convertBedrockVersion").value||"1.20.0").match(/^\d+\.\d+\.\d+$/)?.[0]||"1.20.0";
    out.file("manifest.json",JSON.stringify({format_version:2,header:{name:sourceBase+" Resources",description:"Resource assets extracted by Mods Maker and Builder. Review atlas mappings.",uuid:uuid(),version:[1,0,0],min_engine_version:version.split(".").map(Number)},modules:[{type:"resources",uuid:uuid(),version:[1,0,0]}]},null,2));
    if(Object.keys(bedrockTerrain).length)out.file("textures/terrain_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:bedrockTerrain},null,2));
