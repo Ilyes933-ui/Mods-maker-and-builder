@@ -19,24 +19,24 @@ app.use(cors({
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 
-const DEFAULT_AI_MODELS = [
-  { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", provider: "gemini" }
+// One OpenRouter key can route requests to models from these ten model families.
+// The public catalog is refreshed periodically so model IDs do not become stale.
+const MODEL_FAMILIES = [
+  "openai", "anthropic", "google", "x-ai", "deepseek",
+  "qwen", "mistralai", "moonshotai", "minimax", "meta-llama"
 ];
+let catalogCache = { expiresAt: 0, models: [] };
 
-const models = (() => {
-  try {
-    const raw = process.env.AI_MODELS_JSON;
-    const parsed = raw && raw.trim() ? JSON.parse(raw) : [];
-    const valid = Array.isArray(parsed)
-      ? parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string" && typeof m.provider === "string")
-      : [];
-    // An empty JSON array ("[]") is treated like an unset value so the starter model remains visible.
-    return valid.length ? valid : DEFAULT_AI_MODELS;
-  } catch { return DEFAULT_AI_MODELS; }
-})();
+function configured(model) {
+  const provider = (model.provider || "compatible").toLowerCase();
+  if (provider === "openrouter") return Boolean(process.env.OPENROUTER_API_KEY);
+  const settings = providerSettings(provider);
+  return Boolean(settings.key && settings.base);
+}
 
 function providerSettings(provider) {
   switch ((provider || "compatible").toLowerCase()) {
+    case "openrouter": return { key: process.env.OPENROUTER_API_KEY, base: process.env.OPENROUTER_API_BASE_URL || "https://openrouter.ai/api/v1", kind: "openai" };
     case "openai": return { key: process.env.OPENAI_API_KEY, base: process.env.OPENAI_API_BASE_URL || "https://api.openai.com/v1", kind: "openai" };
     case "xai":
     case "grok": return { key: process.env.XAI_API_KEY, base: process.env.XAI_API_BASE_URL || "https://api.x.ai/v1", kind: "openai" };
@@ -49,14 +49,50 @@ function providerSettings(provider) {
   }
 }
 
-function configured(model) {
-  const settings = providerSettings(model.provider);
-  return Boolean(settings.key && settings.base);
+function customModels() {
+  const raw = process.env.AI_MODELS_JSON;
+  if (!raw || !raw.trim()) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    return parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string" && typeof m.provider === "string").slice(0, 50);
+  } catch {
+    return null;
+  }
+}
+
+async function getModels() {
+  const custom = customModels();
+  if (custom?.length) return custom;
+  if (catalogCache.expiresAt > Date.now() && catalogCache.models.length) return catalogCache.models;
+
+  const url = "https://openrouter.ai/api/v1/models?output_modalities=text&sort=most-popular&limit=250";
+  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+  if (!response.ok) throw new Error("Could not load the live OpenRouter model catalog (" + response.status + ").");
+  const payload = await response.json();
+  const entries = Array.isArray(payload.data) ? payload.data : [];
+  const selected = [];
+
+  for (const family of MODEL_FAMILIES) {
+    const match = entries.find((item) => typeof item.id === "string" && item.id.startsWith(family + "/"));
+    if (match) selected.push({ id: match.id, name: match.name || match.id, provider: "openrouter", family });
+  }
+
+  // Fill any missing slots from other popular text models, without duplicating IDs.
+  for (const item of entries) {
+    if (selected.length >= 10) break;
+    if (typeof item.id === "string" && !selected.some((m) => m.id === item.id)) {
+      selected.push({ id: item.id, name: item.name || item.id, provider: "openrouter", family: item.id.split("/")[0] });
+    }
+  }
+
+  catalogCache = { models: selected.slice(0, 10), expiresAt: Date.now() + 15 * 60_000 };
+  return catalogCache.models;
 }
 
 async function callModel(model, message, system) {
   const settings = providerSettings(model.provider);
-  if (!settings.key || !settings.base) throw new Error("This model provider is not configured on the server.");
+  if (!settings.key || !settings.base) throw new Error("The selected model provider is not configured on the server.");
   const base = settings.base.replace(/\/$/, "");
   const headers = { "Content-Type": "application/json" };
   let url, body;
@@ -81,6 +117,10 @@ async function callModel(model, message, system) {
   } else {
     url = base + "/chat/completions";
     headers.Authorization = "Bearer " + settings.key;
+    if ((model.provider || "").toLowerCase() === "openrouter") {
+      headers["HTTP-Referer"] = process.env.OPENROUTER_SITE_URL || "https://ilyes933-ui.github.io/Mods-maker-and-builder/";
+      headers["X-Title"] = "Mods Maker and Builder";
+    }
     body = {
       model: model.id,
       messages: [
@@ -111,20 +151,32 @@ app.get("/health", (_req, res) => {
   res.json({ ok: true, service: "mods-maker-builder-api", timestamp: new Date().toISOString() });
 });
 
-app.get("/api/ai/models", (_req, res) => {
-  const available = models.map((m) => ({
-    id: m.id, name: m.name, provider: m.provider || "compatible", configured: configured(m)
-  }));
-  res.json({ models: available, configured: available.some((m) => m.configured) });
+app.get("/api/ai/models", async (_req, res) => {
+  try {
+    const models = await getModels();
+    const available = models.map((m) => ({
+      id: m.id, name: m.name, provider: m.provider || "compatible",
+      family: m.family || m.provider, configured: configured(m)
+    }));
+    res.json({
+      models: available,
+      configured: available.some((m) => m.configured),
+      setupRequired: !process.env.OPENROUTER_API_KEY && !process.env.AI_MODELS_JSON,
+      catalog: "OpenRouter live catalog"
+    });
+  } catch (error) {
+    res.status(503).json({ models: [], configured: false, error: error.message });
+  }
 });
 
 app.post("/api/ai/chat", async (req, res) => {
   const { message, model, system } = req.body || {};
   if (typeof message !== "string" || !message.trim()) return res.status(400).json({ error: "message must be a non-empty string" });
   if (message.length > 20_000) return res.status(413).json({ error: "message is too long" });
-  const selected = models.find((m) => m.id === model) || models.find((m) => m.id === process.env.AI_DEFAULT_MODEL);
-  if (!selected) return res.status(400).json({ error: "No valid model is configured." });
   try {
+    const models = await getModels();
+    const selected = models.find((m) => m.id === model) || models.find((m) => m.id === process.env.AI_DEFAULT_MODEL);
+    if (!selected) return res.status(400).json({ error: "No valid model is available. Refresh the model list." });
     const answer = await callModel(selected, message, typeof system === "string" ? system : "");
     return res.json({ answer, model: selected.id, provider: selected.provider || "compatible" });
   } catch (error) {
@@ -136,15 +188,23 @@ app.post("/api/ai/compare", async (req, res) => {
   const { message, system } = req.body || {};
   if (typeof message !== "string" || !message.trim()) return res.status(400).json({ error: "message must be a non-empty string" });
   if (message.length > 20_000) return res.status(413).json({ error: "message is too long" });
-  const requested = Array.isArray(req.body.models) ? req.body.models : models.map((m) => m.id);
-  const selected = [...new Set(requested.filter((id) => typeof id === "string"))]
-    .map((id) => models.find((m) => m.id === id)).filter((m) => m && configured(m)).slice(0, 10);
-  if (!selected.length) return res.status(400).json({ error: "No configured models were selected." });
-  const results = await Promise.all(selected.map(async (model) => {
-    try { return { model: model.id, name: model.name, provider: model.provider || "compatible", answer: await callModel(model, message, typeof system === "string" ? system : "") }; }
-    catch (error) { return { model: model.id, name: model.name, provider: model.provider || "compatible", error: error.name === "TimeoutError" ? "Request timed out." : error.message }; }
-  }));
-  return res.json({ results, count: results.length });
+  try {
+    const models = await getModels();
+    const requested = Array.isArray(req.body.models) ? req.body.models : models.map((m) => m.id);
+    const selected = [...new Set(requested.filter((id) => typeof id === "string"))]
+      .map((id) => models.find((m) => m.id === id)).filter((m) => m && configured(m)).slice(0, 10);
+    if (!selected.length) return res.status(400).json({ error: "No configured models were selected." });
+    const results = await Promise.all(selected.map(async (model) => {
+      try {
+        return { model: model.id, name: model.name, provider: model.provider || "compatible", answer: await callModel(model, message, typeof system === "string" ? system : "") };
+      } catch (error) {
+        return { model: model.id, name: model.name, provider: model.provider || "compatible", error: error.name === "TimeoutError" ? "Request timed out." : error.message };
+      }
+    }));
+    return res.json({ results, count: results.length });
+  } catch (error) {
+    return res.status(503).json({ error: "Could not load the AI model catalog.", details: error.message });
+  }
 });
 
 app.use((err, _req, res, _next) => {
