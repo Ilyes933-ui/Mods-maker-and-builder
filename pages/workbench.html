@@ -16,6 +16,12 @@
  <div class="model-controls">
   <label>اسم النموذج<input id="modelName" value="my_entity"></label>
   <label>الجزء المحدد<select id="modelPart"></select></label>
+  <label>اسم الجزء<input id="modelPartName" value="body"></label>
+  <div class="model-transform-grid">
+   <label>الموضع X<input id="partX" type="number" step="0.1" value="0"></label><label>الموضع Y<input id="partY" type="number" step="0.1" value="0"></label><label>الموضع Z<input id="partZ" type="number" step="0.1" value="0"></label>
+   <label>العرض X<input id="partWidth" type="number" min="0.1" max="16" step="0.1" value="1"></label><label>الارتفاع Y<input id="partHeight" type="number" min="0.1" max="16" step="0.1" value="1.5"></label><label>العمق Z<input id="partDepth" type="number" min="0.1" max="16" step="0.1" value="0.6"></label>
+  </div>
+  <div class="actions"><button id="duplicateModelPart">نسخ الجزء المحدد</button></div>
   <label>لون الجزء<input id="modelColor" type="color" value="#70b85a"></label><label>تكسترة النموذج (PNG/JPG/WebP)<input id="modelTextureFile" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="exportModelTexture">تنزيل تكسترة النموذج PNG</button>
   <div class="actions"><button class="primary" id="addModelCube">إضافة مكعب</button><button id="removeModelPart">حذف الجزء</button></div>
   <label>حجم الجزء <input id="modelScale" type="range" min="0.25" max="3" step="0.25" value="1"></label>
