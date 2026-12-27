@@ -128,8 +128,8 @@ build.addEventListener("click",async()=>{
    }
    for(const p of inventory.sounds){const m=p.match(/sounds?\/(.+)$/i),inner=m?m[1]:p.split("/").pop();putUnique("assets/mmb/sounds/"+inner,await getBytes(p));copied++}
    out.file("pack.mcmeta",JSON.stringify({pack:{pack_format:Math.max(1,Math.min(100,Number($("convertPackFormat").value)||34)),description:"Resource assets extracted from "+sourceFile.name+" — review namespaces and references."}},null,2));
-   if(inventory.models.length)for(const p of inventory.models.slice(0,3000))review.file("models-review/"+p.split("/").pop(),await getBytes(p));
-   if(inventory.gameplay.length)for(const p of inventory.gameplay.slice(0,3000))review.file("gameplay-review/"+p.split("/").pop(),await getBytes(p));
+   if(inventory.models.length)for(const p of inventory.models.slice(0,3000))review.file("models-review/"+p,await getBytes(p));
+   if(inventory.gameplay.length)for(const p of inventory.gameplay.slice(0,3000))review.file("gameplay-review/"+p,await getBytes(p));
    out.file("MMB-CONVERSION-REPORT.txt",reportText(sourceFile.name,"Java resource pack",analysis.counts,copied,inventory.models.length+inventory.gameplay.length+inventory.code.length,analysis.notes));
    await download(sourceBase+"-java-resources.zip",await out.generateAsync({type:"blob"}));
   }
