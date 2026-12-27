@@ -19,7 +19,7 @@ This is the first deployable backend foundation. GitHub Pages serves only static
 ## Routes
 - `GET /health`
 - `GET /api/ai/models`
-- `POST /api/ai/chat` with `{ "message": "...", "model": "provider/model-id" }`
+- `POST /api/ai/chat` with `{ "message": "...", "model": "provider/model-id" }`\n- `POST /api/ai/compare` with `{ "message": "...", "models": ["model-a", "model-b"] }`; compares up to 10 model IDs that are explicitly listed in `AI_MODELS_JSON` and uses the same server-side provider credentials.
 
 The initial adapter supports OpenAI-compatible Chat Completions APIs. Anthropic and Gemini require provider-specific adapters and should not be represented as connected until those adapters and credentials are configured.
 
