@@ -7,4 +7,5 @@ const native={en:{tools:"Tools",marketplace:"Marketplace",library:"Legacy Librar
 function setDir(c){document.documentElement.lang=c;document.documentElement.dir=rtl.has(c)?"rtl":"ltr"}
 function apply(c){if(!langs.some(x=>x[0]===c))c="en";localStorage.setItem("mmb-language",c);setDir(c);const d=native[c];if(d)document.querySelectorAll("[data-i18n]").forEach(e=>{if(d[e.dataset.i18n])e.textContent=d[e.dataset.i18n]});}
 document.addEventListener("DOMContentLoaded",()=>{const s=document.getElementById("languageSelect");if(s){s.innerHTML=langs.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("");const c=localStorage.getItem("mmb-language")||document.documentElement.lang||"en";s.value=langs.some(x=>x[0]===c)?c:"en";apply(s.value);s.addEventListener("change",()=>apply(s.value))}
+});
 })();
