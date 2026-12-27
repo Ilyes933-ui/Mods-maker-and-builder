@@ -261,30 +261,34 @@
         const paths=JSON.parse(build.dataset.textures||"[]"),target=$("convertTarget").value,zip=new JSZip();
         const title=safeName(sourceName.replace(/\.(jar|zip|mcpack|mcaddon)$/i,""))+"-converted-resources";
         let added=0;
+        const bedrockTerrain={}, bedrockItems={};
         for(const path of paths){
           const entry=archive.file(path);if(!entry)continue;
           const bytes=await entry.async("uint8array");
-          const match=path.match(/(?:^|\/)assets\/([^/]+)\/textures\/(.+)$/i);
+          const match=path.match(/(?:^|\\/)assets\\/([^/]+)\\/textures\\/(.+)$/i);
           if(target==="java"){
             const output=match?"assets/"+match[1]+"/textures/"+match[2]:"assets/mmb/textures/imported/"+path.split("/").pop();
             zip.file(output,bytes);added++;
           }else{
-            const fileName=path.split("/").pop(),sub=/(?:blocks?|terrain)/i.test(path)?"blocks":/(?:items?)/i.test(path)?"items":"entity";
-            zip.file("textures/"+sub+"/"+fileName,bytes);added++;
+            const fileName=path.split("/").pop(),key=safeName(fileName.replace(/\\.[^.]+$/,""));
+            const sub=/(?:blocks?|terrain)/i.test(path)?"blocks":/(?:items?)/i.test(path)?"items":"entity";
+            zip.file("textures/"+sub+"/"+fileName,bytes);
+            if(sub==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+fileName.replace(/\\.(png|tga|jpg|jpeg|webp)$/i,"")};
+            if(sub==="items")bedrockItems[key]={textures:"textures/items/"+fileName.replace(/\\.(png|tga|jpg|jpeg|webp)$/i,"")};
+            added++;
           }
         }
         if(target==="java"){
           zip.file("pack.mcmeta",JSON.stringify({pack:{pack_format:Math.max(1,Number($("convertPackFormat").value)||34),description:"Converted resource assets · "+sourceName}},null,2));
-          zip.file("MMB-CONVERSION-REPORT.txt","Resource-only conversion from "+sourceName+". Code, gameplay logic, dependencies and shaders were not converted. Review namespaces and texture references before use.\n");
+          zip.file("MMB-CONVERSION-REPORT.txt","Resource-only conversion from "+sourceName+". Code, gameplay logic, dependencies and shaders were not converted. Review namespaces and texture references before use.\\n");
           await download(title+".zip",await zip.generateAsync({type:"blob"}));
         }else{
           const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
-          const version=($("convertBedrockVersion").value||"1.20.0").match(/^\d+\.\d+\.\d+$/)?.[0]||"1.20.0";
-          const root=zip.folder("MMB_Converted_Resources");
-          root.file("manifest.json",JSON.stringify({format_version:2,header:{name:"Converted resources",description:"Resource-only import from "+sourceName,uuid:uuid(),version:[1,0,0],min_engine_version:version.split(".").map(Number)},modules:[{type:"resources",uuid:uuid(),version:[1,0,0]}]},null,2));
-          const texturesFolder=root.folder("textures");
-          for(const path of Object.keys(zip.files)){if(path.startsWith("textures/")){const data=await zip.file(path).async("uint8array");texturesFolder.file(path.slice("textures/".length),data);zip.remove(path);}}
-          root.file("MMB-CONVERSION-REPORT.txt","Resource-only conversion. Texture images were copied; atlas definitions, model UVs, item identifiers and gameplay code may require manual mapping.\n");
+          const version=($("convertBedrockVersion").value||"1.20.0").match(/^\\d+\\.\\d+\\.\\d+$/)?.[0]||"1.20.0";
+          zip.file("manifest.json",JSON.stringify({format_version:2,header:{name:"Converted resources",description:"Resource-only import from "+sourceName,uuid:uuid(),version:[1,0,0],min_engine_version:version.split(".").map(Number)},modules:[{type:"resources",uuid:uuid(),version:[1,0,0]}]},null,2));
+          if(Object.keys(bedrockTerrain).length)zip.file("textures/terrain_texture.json",JSON.stringify({resource_pack_name:"MMB Converted Resources",texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:bedrockTerrain},null,2));
+          if(Object.keys(bedrockItems).length)zip.file("textures/item_texture.json",JSON.stringify({resource_pack_name:"MMB Converted Resources",texture_name:"atlas.items",texture_data:bedrockItems},null,2));
+          zip.file("MMB-CONVERSION-REPORT.txt","Resource-only conversion. Texture images were copied; atlas definitions, model UVs, item identifiers and gameplay code may require manual mapping.\\n");
           await download(title+".mcpack",await zip.generateAsync({type:"blob"}));
         }
         say("convertStatus","تم إنشاء حزمة موارد من "+added+" صورة. افتحها في Minecraft ثم اختبرها؛ لم يتم تحويل منطق المود.");
