@@ -147,6 +147,7 @@
     const objButton = document.createElement("button");
     objButton.textContent = "تصدير النموذج OBJ";
     objButton.addEventListener("click", () => {
+      const saveButton = $("saveModelProject"); if (saveButton) saveButton.click();
       const saved = (() => { try { return JSON.parse(localStorage.getItem("mmb-model-studio") || "null"); } catch { return null; } })();
       const parts = saved && Array.isArray(saved.parts) ? saved.parts : null;
       if (!parts || !parts.length) { $("modelStatus").textContent = "احفظ النموذج محلياً أولاً ثم صدّره بصيغة OBJ."; return; }
