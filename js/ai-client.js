@@ -46,7 +46,7 @@
         setStatus("الخادم متصل، لكن لم تُضف نماذج فعلية في AI_MODELS_JSON بعد.");
         return;
       }
-      models.forEach((m) => modelSelect.add(new Option(m.name + (m.provider ? " · " + m.provider : ""), m.id)));
+      models.forEach((m) => { const option = new Option(m.name + (m.provider ? " · " + m.provider : ""), m.id); option.disabled = m.configured === false; modelSelect.add(option); });
       connected = Boolean(payload.configured);
       localStorage.setItem("mmb-ai-backend-url", base);
       setStatus(payload.configured
@@ -65,7 +65,7 @@
     const base = baseUrl();
     const idea = $("aiPrompt").value.trim();
     const task = $("aiTask").selectedOptions[0]?.textContent || "Minecraft development";
-    const chosenModels = Array.from(modelSelect.options).map((option) => option.value).filter(Boolean);
+    const chosenModels = Array.from(modelSelect.options).filter((option) => option.value && !option.disabled).map((option) => option.value);
     if (!connected || !chosenModels.length) { setStatus("اتصل بالخادم وحمّل النماذج أولاً."); return; }
     if (!idea) { setStatus("اكتب تفاصيل المهمة أولاً."); return; }
     setBusy(true);
@@ -96,7 +96,7 @@
     const model = modelSelect.value;
     const idea = $("aiPrompt").value.trim();
     const task = $("aiTask").selectedOptions[0]?.textContent || "مساعدة في Minecraft";
-    if (!connected || !model) {
+    if (!connected || !model || modelSelect.selectedOptions[0]?.disabled) {
       setStatus("اتصل بالخادم أولاً واختر نموذجاً مضبوطاً.");
       return;
     }
