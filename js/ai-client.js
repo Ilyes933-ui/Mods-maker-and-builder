@@ -84,8 +84,8 @@
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.details || payload.error || "HTTP " + response.status);
       $("aiOutput").textContent = (payload.results || []).map((item) =>
-        "=== " + item.model + " ===\\n" + (item.answer || ("Error: " + item.error))
-      ).join("\\n\\n");
+        "=== " + item.model + " ===\n" + (item.answer || ("Error: " + item.error))
+      ).join("\n\n");
       setStatus("اكتملت المقارنة: " + (payload.count || 0) + " نماذج.");
     } catch (error) {
       $("aiOutput").textContent = "تعذرت المقارنة: " + error.message;
