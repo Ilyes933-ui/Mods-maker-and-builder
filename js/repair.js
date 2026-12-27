@@ -49,7 +49,7 @@
       ps4legacy:["1.95","1.94","1.93","1.92","1.91","1.90","1.89","1.88","1.87","1.86","1.85","1.84","1.00"],
       xboxonelegacy:["1.95","1.94","1.93","1.92","1.91","1.90","1.89","1.88","1.87","1.86","1.85","1.84","1.00"]
     };
-    const javaFallback = ["26.1","1.21.11","1.21.10","1.21.9","1.21.8","1.21.7","1.21.6","1.21.5","1.21.4","1.21.3","1.21.1","1.20.6","1.20.4","1.20.1","1.19.4","1.18.2","1.16.5","1.12.2","1.8.9","1.7.10","1.0"];
+    const javaFallback = ["1.21.11","1.21.10","1.21.9","1.21.8","1.21.7","1.21.6","1.21.5","1.21.4","1.21.3","1.21.1","1.20.6","1.20.4","1.20.1","1.19.4","1.18.2","1.16.5","1.12.2","1.8.9","1.7.10","1.0"];
     let javaManifest = [], lastLoaded = [];
     const vStatus = $("versionStatus"), vMeta = $("versionMeta");
     const setOptions = (items, placeholder = "اختر الإصدار") => {
@@ -135,7 +135,14 @@
     if (saved?.edition) {
       edition.value = saved.edition; setDevices(saved.edition);
       if (saved.device) device.value = saved.device;
-      loadVersions().then(() => { if (saved.version && Array.from(version.options).some((o) => o.value === saved.version)) version.value = saved.version; });
+      loadVersions().then(() => {
+        if (saved.version && Array.from(version.options).some((o) => o.value === saved.version)) version.value = saved.version;
+        const loader = $("loader");
+        if (loader) {
+          const options = saved.edition === "java" ? ["Forge","Fabric","NeoForge","Quilt","Vanilla"] : saved.edition === "bedrock" ? ["Bedrock Resource Pack","Bedrock Behavior Pack","Bedrock Add-on"] : ["Legacy archive (no modern mod loader)"];
+          loader.replaceChildren(...options.map((name) => new Option(name, name)));
+        }
+      });
       if ($("mcVersion")) $("mcVersion").value = saved.label || (saved.edition + " · " + saved.version);
     } else {
       setDevices(edition.value);
@@ -231,7 +238,7 @@
       <p>افحص ملفات JAR وZIP وMCPACK وMCADDON. يمكن نقل الصور والموارد المدعومة إلى حزمة موارد للمنصة الأخرى. لا يمكن تحويل كود Java أو منطق Bedrock تلقائياً إلى نظام مود مختلف.</p>
       <div class="form-grid">
         <label>ملف المصدر<input id="convertInput" type="file" accept=".jar,.zip,.mcpack,.mcaddon,application/zip"></label>
-        <label>المنصة الناتجة<select id="convertTarget"><option value="bedrock">Bedrock · MCPACK / MCADDON (موارد فقط)</option><option value="java">Java · Resource Pack ZIP (موارد فقط)</option></select></label>
+        <label>المنصة الناتجة<select id="convertTarget"><option value="bedrock">Bedrock · MCPACK (حزمة موارد فقط)</option><option value="java">Java · Resource Pack ZIP (موارد فقط)</option></select></label>
         <label>إصدار Java pack_format<input id="convertPackFormat" type="number" min="1" max="100" value="34"></label>
         <label>أقل إصدار Bedrock<input id="convertBedrockVersion" value="1.20.0" placeholder="1.20.0"></label>
       </div>
