@@ -5,4 +5,4 @@
 
 .model-transform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.model-transform-grid label{font-size:.9rem}.model-transform-grid input{min-width:0}@media(max-width:520px){.model-transform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.language-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:12px}.language-bar label{margin:0;color:var(--muted)}.language-bar select{min-width:170px;max-width:100%}.goog-te-banner-frame,.skiptranslate iframe{display:none!important}body{top:0!important}.goog-logo-link,.goog-te-gadget{display:none!important}
+.language-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:12px}.language-bar label{margin:0;color:var(--muted)}.language-bar select{min-width:170px;max-width:100%}
