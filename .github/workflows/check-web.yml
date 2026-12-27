@@ -24,4 +24,6 @@ jobs:
           node --check js/repair.js
           node --check js/converter-engine.js
           node --check js/account-feedback.js
+          node --check js/home.js
+          node --check js/extras.js
           node --check backend/src/server.js
