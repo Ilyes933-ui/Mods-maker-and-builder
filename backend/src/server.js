@@ -209,11 +209,32 @@ app.post("/api/ai/compare", async (req, res) => {
   }
 });
 
+
+app.get("/api/config/public", (_req, res) => {
+  res.json({ supabaseUrl: process.env.SUPABASE_URL || "", supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "", authConfigured: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) });
+});
+
+app.post("/api/feedback", async (req, res) => {
+  const { rating, category, message, email, page } = req.body || {};
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ error: "rating must be 1..5" });
+  if (typeof message !== "string" || message.trim().length < 8 || message.length > 5000) return res.status(400).json({ error: "Please provide a message between 8 and 5000 characters." });
+  if (!process.env.GITHUB_FEEDBACK_TOKEN) return res.status(503).json({ error: "Feedback inbox is not configured on the server yet." });
+  const title = "[Website feedback] " + String(category || "General").slice(0, 60) + " · " + rating + "/5";
+  const body = ["## User feedback","**Rating:** "+rating+"/5","**Category:** "+String(category||"General").slice(0,100),"**Contact:** "+String(email||"Not provided").slice(0,200),"**Page:** "+String(page||"Unknown").slice(0,300),"","## Details",message.trim(),"_Submitted through Mods Maker and Builder._"].join("\n");
+  try {
+    const response = await fetch("https://api.github.com/repos/"+(process.env.GITHUB_FEEDBACK_REPO||"Ilyes933-ui/Mods-maker-and-builder")+"/issues", {
+      method:"POST",headers:{"Authorization":"Bearer "+process.env.GITHUB_FEEDBACK_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
+      body:JSON.stringify({title,body,labels:["user-feedback"]}),signal:AbortSignal.timeout(12000)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)return res.status(502).json({error:"Could not submit feedback to the issue tracker.",details:data.message||response.status});
+    return res.status(201).json({ok:true,issue:data.number,url:data.html_url});
+  } catch(error){return res.status(502).json({error:"Feedback service unavailable.",details:error.message});}
+});
+
 app.use((err, _req, res, _next) => {
   if (err.message === "Origin is not allowed by CORS") return res.status(403).json({ error: err.message });
   return res.status(400).json({ error: "Invalid request." });
 });
 
 app.listen(port, () => console.log("Mods Maker & Builder API listening on " + port));
-
-// MMB feedback/auth routes will be installed in the next deployment.
