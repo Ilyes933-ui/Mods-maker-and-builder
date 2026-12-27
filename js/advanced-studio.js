@@ -106,7 +106,8 @@
     $("buildResourcePack").addEventListener("click", async () => {
       const button = $("buildResourcePack");
       try {
-        button.disabled = true; $("packStatus").textContent = "جارٍ تجهيز ملفات الحزمة...";\n        if (!window.JSZip) throw new Error("مكتبة ضغط الملفات لم تُحمّل. تحقق من الإنترنت ثم أعد تحميل الصفحة.");
+        button.disabled = true; $("packStatus").textContent = "جارٍ تجهيز ملفات الحزمة...";
+        if (!window.JSZip) throw new Error("مكتبة ضغط الملفات لم تُحمّل. تحقق من الإنترنت ثم أعد تحميل الصفحة.");
         let imageBlob = selectedTexture;
         if (!imageBlob) {
           const canvas = $("textureCanvas");
