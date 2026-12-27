@@ -19,11 +19,16 @@ app.use(cors({
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 
+const DEFAULT_AI_MODELS = [
+  { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", provider: "gemini" }
+];
+
 const models = (() => {
   try {
-    const parsed = JSON.parse(process.env.AI_MODELS_JSON || "[]");
-    return Array.isArray(parsed) ? parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string") : [];
-  } catch { return []; }
+    const raw = process.env.AI_MODELS_JSON;
+    const parsed = raw && raw.trim() ? JSON.parse(raw) : DEFAULT_AI_MODELS;
+    return Array.isArray(parsed) ? parsed.filter((m) => m && typeof m.id === "string" && typeof m.name === "string") : DEFAULT_AI_MODELS;
+  } catch { return DEFAULT_AI_MODELS; }
 })();
 
 function providerSettings(provider) {
