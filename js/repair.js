@@ -265,16 +265,16 @@
         for(const path of paths){
           const entry=archive.file(path);if(!entry)continue;
           const bytes=await entry.async("uint8array");
-          const match=path.match(/(?:^|\\/)assets\\/([^/]+)\\/textures\\/(.+)$/i);
+          const match=path.match(/(?:^|\/)assets\/([^/]+)\/textures\/(.+)$/i);
           if(target==="java"){
             const output=match?"assets/"+match[1]+"/textures/"+match[2]:"assets/mmb/textures/imported/"+path.split("/").pop();
             zip.file(output,bytes);added++;
           }else{
-            const fileName=path.split("/").pop(),key=safeName(fileName.replace(/\\.[^.]+$/,""));
+            const fileName=path.split("/").pop(),key=safeName(fileName.replace(/\.[^.]+$/,""));
             const sub=/(?:blocks?|terrain)/i.test(path)?"blocks":/(?:items?)/i.test(path)?"items":"entity";
             zip.file("textures/"+sub+"/"+fileName,bytes);
-            if(sub==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+fileName.replace(/\\.(png|tga|jpg|jpeg|webp)$/i,"")};
-            if(sub==="items")bedrockItems[key]={textures:"textures/items/"+fileName.replace(/\\.(png|tga|jpg|jpeg|webp)$/i,"")};
+            if(sub==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+fileName.replace(/\.(png|tga|jpg|jpeg|webp)$/i,"")};
+            if(sub==="items")bedrockItems[key]={textures:"textures/items/"+fileName.replace(/\.(png|tga|jpg|jpeg|webp)$/i,"")};
             added++;
           }
         }
@@ -284,7 +284,7 @@
           await download(title+".zip",await zip.generateAsync({type:"blob"}));
         }else{
           const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
-          const version=($("convertBedrockVersion").value||"1.20.0").match(/^\\d+\\.\\d+\\.\\d+$/)?.[0]||"1.20.0";
+          const version=($("convertBedrockVersion").value||"1.20.0").match(/^\d+\.\d+\.\d+$/)?.[0]||"1.20.0";
           zip.file("manifest.json",JSON.stringify({format_version:2,header:{name:"Converted resources",description:"Resource-only import from "+sourceName,uuid:uuid(),version:[1,0,0],min_engine_version:version.split(".").map(Number)},modules:[{type:"resources",uuid:uuid(),version:[1,0,0]}]},null,2));
           if(Object.keys(bedrockTerrain).length)zip.file("textures/terrain_texture.json",JSON.stringify({resource_pack_name:"MMB Converted Resources",texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:bedrockTerrain},null,2));
           if(Object.keys(bedrockItems).length)zip.file("textures/item_texture.json",JSON.stringify({resource_pack_name:"MMB Converted Resources",texture_name:"atlas.items",texture_data:bedrockItems},null,2));
