@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: mods-maker-builder-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: https://ilyes933-ui.github.io
+      - key: AI_API_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_DEFAULT_MODEL
+        sync: false
+      - key: AI_MODELS_JSON
+        sync: false
