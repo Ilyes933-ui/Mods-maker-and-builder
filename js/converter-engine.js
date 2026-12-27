@@ -81,7 +81,7 @@ inspect.addEventListener("click",async()=>{
   if(inventory.sounds.length)notes.push("الأصوات يمكن نقل ملفاتها، لكن تعريفات sounds.json وsound events قد تحتاج إعادة كتابة.");
   if(!inventory.textures.length)notes.push("لم يتم العثور على صور ضمن مسارات textures المعروفة.");
   analysis={counts,notes,paths};
-  const summary="المصدر: "+file.name+"\nالحجم: "+(file.size/1024/1024).toFixed(2)+" MB\n\n"+Object.entries(counts).map(([k,v])=>k+": "+v).join("\n")+"\n\nملاحظات التوافق:\n"+(notes.map(n:"- "+n).join("\n")||"لا توجد ملاحظات إضافية.")+"\n\nأمثلة ملفات تحتاج مراجعة:\n"+[...inventory.models,...inventory.gameplay,...inventory.code].slice(0,30).join("\n");
+  const summary="المصدر: "+file.name+"\nالحجم: "+(file.size/1024/1024).toFixed(2)+" MB\n\n"+Object.entries(counts).map(([k,v])=>k+": "+v).join("\n")+"\n\nملاحظات التوافق:\n"+(notes.map(n=>"- "+n).join("\n")||"لا توجد ملاحظات إضافية.")+"\n\nأمثلة ملفات تحتاج مراجعة:\n"+[...inventory.models,...inventory.gameplay,...inventory.code].slice(0,30).join("\n");
   renderReport(summary,counts);build.disabled=false;reportBtn.disabled=false;say("convertStatus","اكتمل التحليل. اختر نوع الناتج واضغط إنشاء الناتج.");
  }catch(e){archive=null;analysis=null;say("convertStatus","فشل التحليل: "+e.message)}
  finally{inspect.disabled=false}
@@ -97,7 +97,7 @@ build.addEventListener("click",async()=>{
  try{
   const target=mode(),out=new JSZip(),review=out.folder("MMB-Conversion-Review");
   const sourceBase=safe(sourceFile.name.replace(/\.(jar|zip|mcpack|mcaddon|mcworld)$/i,""));
-  let copied=0,skipped=0,bedrockTextures={},convertedNames=new Set();
+  let copied=0,skipped=0,bedrockTerrain={},bedrockItems={},convertedNames=new Set();
   const putUnique=(path,data)=>{let candidate=path,n=2;while(convertedNames.has(candidate))candidate=path.replace(/(\.[^.]+)?$/,"-"+n+++"$1");convertedNames.add(candidate);out.file(candidate,data);};
   const getBytes=async p=>archive.file(p).async("uint8array");
   if(target==="audit"){
@@ -111,14 +111,14 @@ build.addEventListener("click",async()=>{
     const original=await archive.file(p).async("blob");
     const png=ext(p)==="png"?original:await imageAsPng(original,p);
     const output="textures/"+group+"/"+key+".png";putUnique(output,png);copied++;
-    if(group==="blocks"||group==="items")bedrockTextures[key]={textures:"textures/"+group+"/"+key};
+    if(group==="blocks")bedrockTerrain[key]={textures:"textures/blocks/"+key};\n    if(group==="items")bedrockItems[key]={textures:"textures/items/"+key};
    }
    for(const p of inventory.sounds){const name=p.split("/").pop();review.file("sounds-review/"+name,await getBytes(p));skipped++}
    const version=($("convertBedrockVersion").value||"1.20.0").match(/^\d+\.\d+\.\d+$/)?.[0]||"1.20.0";
    out.file("manifest.json",JSON.stringify({format_version:2,header:{name:sourceBase+" Resources",description:"Resource assets extracted by Mods Maker and Builder. Review atlas mappings.",uuid:uuid(),version:[1,0,0],min_engine_version:version.split(".").map(Number)},modules:[{type:"resources",uuid:uuid(),version:[1,0,0]}]},null,2));
-   if(Object.keys(bedrockTextures).length)out.file("textures/terrain_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:bedrockTextures},null,2));
-   if(inventory.models.length)for(const p of inventory.models.slice(0,3000))review.file("models-review/"+p.split("/").pop(),await getBytes(p));
-   if(inventory.gameplay.length)for(const p of inventory.gameplay.slice(0,3000))review.file("gameplay-review/"+p.split("/").pop(),await getBytes(p));
+   if(Object.keys(bedrockTerrain).length)out.file("textures/terrain_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:bedrockTerrain},null,2));\n   if(Object.keys(bedrockItems).length)out.file("textures/item_texture.json",JSON.stringify({resource_pack_name:sourceBase,texture_name:"atlas.items",texture_data:bedrockItems},null,2));
+   if(inventory.models.length)for(const p of inventory.models.slice(0,3000))review.file("models-review/"+p,await getBytes(p));
+   if(inventory.gameplay.length)for(const p of inventory.gameplay.slice(0,3000))review.file("gameplay-review/"+p,await getBytes(p));
    out.file("MMB-CONVERSION-REPORT.txt",reportText(sourceFile.name,"Bedrock resource pack",analysis.counts,copied,inventory.models.length+inventory.gameplay.length+inventory.code.length,analysis.notes));
    await download(sourceBase+"-bedrock-resources.mcpack",await out.generateAsync({type:"blob"}));
   }else{
