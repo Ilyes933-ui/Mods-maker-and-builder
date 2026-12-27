@@ -1,10 +1,27 @@
-# Backend architecture
+# Mods Maker & Builder API
 
-This directory documents planned server-side services. No production backend or secrets are included in this front-end starter.
+This is the first deployable backend foundation. GitHub Pages serves only static files; it cannot run this Node.js server. Deploy this folder as a separate web service (the included Render blueprint is one option).
 
-- `api/`: authenticated application endpoints
-- `ai/`: provider adapters and prompt orchestration
-- `converters/`: isolated conversion and validation jobs
-- `database/`: schema and migrations
+## Local run
+1. Install Node.js 20 or newer.
+2. In this folder run `npm install`.
+3. Copy `.env.example` to `.env` and configure the provider settings.
+4. Run `npm run dev`.
+5. Check `http://localhost:3000/health`.
 
-Security requirements: keep API keys server-side, validate uploads, scan untrusted files, enforce authorization, and isolate build jobs.
+## Environment
+- `AI_API_BASE_URL`: base URL for an OpenAI-compatible API (not including `/chat/completions`).
+- `AI_API_KEY`: secret API key. Set it only in the hosting provider's secret/environment settings.
+- `AI_DEFAULT_MODEL`: exact model identifier accepted by that provider.
+- `AI_MODELS_JSON`: JSON array of model choices exposed to the frontend.
+- `CORS_ORIGINS`: comma-separated allowed browser origins.
+
+## Routes
+- `GET /health`
+- `GET /api/ai/models`
+- `POST /api/ai/chat` with `{ "message": "...", "model": "provider/model-id" }`
+
+The initial adapter supports OpenAI-compatible Chat Completions APIs. Anthropic and Gemini require provider-specific adapters and should not be represented as connected until those adapters and credentials are configured.
+
+## Security
+Never place provider keys in GitHub Pages files, browser JavaScript, or committed environment files. Add authentication, persistent database storage, upload scanning, and isolated build workers before enabling public accounts, uploads, marketplace publishing, or compilation.
