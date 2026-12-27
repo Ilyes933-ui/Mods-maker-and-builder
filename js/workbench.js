@@ -42,7 +42,7 @@ renderTargets();
 (()=>{
  const $=id=>document.getElementById(id); if(!$("modelViewport")) return;
  const parts=[{name:"body",position:[0,0,0],size:[1,1.5,.6],color:"#70b85a"}];
- let selected=0,frames=[],playing=false,playStart=0,playFrame=0,scene,camera,renderer,root,meshes=[],drag=null;
+ let selected=0,frames=[],playing=false,playStart=0,playFrame=0,scene,camera,renderer,root,meshes=[],drag=null,modelTextureData="";
  const say=m=>$("modelStatus").textContent=m;
  function rebuild(){
   if(!window.THREE){$("modelViewStatus").textContent="تعذر تحميل مكتبة العرض ثلاثي الأبعاد؛ تحقق من الاتصال.";return}
@@ -54,7 +54,7 @@ renderTargets();
    window.addEventListener("resize",resize);animate();
   }
   while(root.children.length)root.remove(root.children[0]);meshes=[];
-  parts.forEach((p,i)=>{const g=new THREE.BoxGeometry(...p.size);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.color,roughness:.8}));m.position.set(...p.position);m.userData.index=i;root.add(m);meshes.push(m)});
+  parts.forEach((p,i)=>{const g=new THREE.BoxGeometry(...p.size);const mat=new THREE.MeshStandardMaterial({color:p.color,roughness:.8});if(modelTextureData){new THREE.TextureLoader().load(modelTextureData,tex=>{tex.magFilter=THREE.NearestFilter;mat.map=tex;mat.needsUpdate=true})}const m=new THREE.Mesh(g,mat);m.position.set(...p.position);m.userData.index=i;root.add(m);meshes.push(m)});
   resize();refreshPartSelect();
  }
  function resize(){if(!renderer)return;const w=$("modelViewport").clientWidth||500,h=Math.max(300,Math.min(520,w*.72));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -64,7 +64,7 @@ renderTargets();
  function setRotation(angle){if(meshes[selected]){const axis=$("animAxis").value;meshes[selected].rotation[axis]=angle*Math.PI/180}}
  function applyTime(t){if(!frames.length)return;const sorted=[...frames].sort((a,b)=>a.time-b.time);let a=sorted[0],b=sorted[sorted.length-1];for(let i=0;i<sorted.length-1;i++)if(t>=sorted[i].time&&t<=sorted[i+1].time){a=sorted[i];b=sorted[i+1];break}const f=b.time===a.time?0:Math.max(0,Math.min(1,(t-a.time)/(b.time-a.time)));const angle=a.angle+(b.angle-a.angle)*f;selected=a.part;setRotation(angle)}
  function frameText(){ $("keyframeList").textContent=frames.length?frames.slice().sort((a,b)=>a.time-b.time).map((f,i)=>(i+1)+". "+parts[f.part]?.name+" · "+f.time+"s · "+f.axis+" "+f.angle+"°").join("\n"):"لا توجد إطارات بعد."}
- function geometry(){return {"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry."+($("modelName").value.trim()||"my_entity"),"texture_width":64,"texture_height":64,"visible_bounds_width":3,"visible_bounds_height":3,"visible_bounds_offset":[0,1,0]},"bones":parts.map((p,i)=>({name:p.name.replace(/[^a-z0-9_]/gi,"_"),pivot:[0,0,0],cubes:[{origin:[p.position[0]-p.size[0]/2,p.position[1]-p.size[1]/2,p.position[2]-p.size[2]/2],size:p.size,uv:[0,0]}]}))}]}}
+ function geometry(){return {"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry."+($("modelName").value.trim()||"my_entity"),"texture_width":64,"texture_height":64,"visible_bounds_width":3,"visible_bounds_height":3,"visible_bounds_offset":[0,1,0]},"bones":parts.map((p,i)=>({name:p.name.replace(/[^a-z0-9_]/gi,"_"),pivot:[0,0,0],cubes:[{origin:[(p.position[0]-p.size[0]/2)*16,(p.position[1]-p.size[1]/2)*16,(p.position[2]-p.size[2]/2)*16],size:p.size.map(v=>v*16),uv:[0,0]}]}))}]}}
  function bedrockAnimation(){const bones={};frames.forEach(f=>{const boneName=(parts[f.part]?.name||"body").replace(/[^a-z0-9_]/gi,"_");if(!bones[boneName])bones[boneName]={rotation:{}};let rotation=[0,0,0];if(f.axis==="x")rotation=[f.angle,0,0];else if(f.axis==="y")rotation=[0,f.angle,0];else rotation=[0,0,f.angle];bones[boneName].rotation[String(f.time)]=rotation});const animName="animation."+($("modelName").value.trim()||"my_entity")+".move";return {"format_version":"1.8.0","animations":{[animName]:{"loop":true,"animation_length":Math.max(1,...frames.map(f=>f.time)),"bones":bones}}}}
  $("addModelCube").onclick=()=>{parts.push({name:"part_"+(parts.length+1),position:[0,parts.length*.15,0],size:[1,1,1],color:$("modelColor").value});selected=parts.length-1;rebuild();say("تمت إضافة جزء جديد.")};
  $("removeModelPart").onclick=()=>{if(parts.length<=1){say("يجب أن يحتوي النموذج على جزء واحد على الأقل.");return}parts.splice(selected,1);frames=frames.filter(f=>f.part!==selected).map(f=>({...f,part:f.part>selected?f.part-1:f.part}));selected=0;rebuild();frameText();say("تم حذف الجزء المحدد.")};
@@ -74,10 +74,12 @@ renderTargets();
  $("addKeyframe").onclick=()=>{frames.push({part:selected,axis:$("animAxis").value,angle:Number($("animAngle").value),time:Math.max(0,Number($("animTime").value)||0)});frameText();say("تمت إضافة إطار الحركة.")};
  $("playAnimation").onclick=()=>{if(!frames.length){say("أضف إطارين أو أكثر لتجربة الحركة.");return}playing=!playing;if(playing){playStart=performance.now();playFrame=0;$("playAnimation").textContent="إيقاف الحركة"}else{$("playAnimation").textContent="تشغيل / إيقاف";say("تم إيقاف المعاينة.")}};
  $("modelRotate").onclick=()=>{if(root)root.rotation.set(0,0,0);camera.position.set(3,2.5,4);camera.lookAt(0,0,0)};
+ $("modelTextureFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{modelTextureData=reader.result;meshes.forEach(m=>new THREE.TextureLoader().load(modelTextureData,tex=>{tex.magFilter=THREE.NearestFilter;m.material.map=tex;m.material.needsUpdate=true}));say("تم تطبيق التكسترة على النموذج في المعاينة.")};reader.readAsDataURL(f)};
+ $("exportModelTexture").onclick=()=>{if(!modelTextureData){say("استورد تكسترة أولاً.");return}const a=document.createElement("a");a.href=modelTextureData;a.download=($("modelName").value||"entity")+".png";a.click()};
  $("exportBedrockGeometry").onclick=()=>{download(($("modelName").value||"entity")+".geo.json",JSON.stringify(geometry(),null,2));say("تم تصدير ملف Geometry بصيغة Bedrock الأولية.")};
  $("exportBedrockAnimation").onclick=()=>{download(($("modelName").value||"entity")+".animation.json",JSON.stringify(bedrockAnimation(),null,2));say("تم تصدير ملف Animation بصيغة Bedrock الأولية.")};
  $("exportJavaModel").onclick=()=>download(($("modelName").value||"entity")+"-java-project.json",JSON.stringify({format:"mmb-java-model-project-v1",target:"java",model:{name:$("modelName").value,parts},animation:{frames},note:"Project interchange data only; integrate with the chosen Java loader and model/animation library."},null,2));
- $("saveModelProject").onclick=()=>{try{localStorage.setItem("mmb-model-studio",JSON.stringify({name:$("modelName").value,parts,frames}));say("تم حفظ المشروع على هذا الجهاز.")}catch(e){say("تعذر الحفظ في مساحة المتصفح.")}};
- try{const saved=JSON.parse(localStorage.getItem("mmb-model-studio")||"null");if(saved){if(saved.name)$("modelName").value=saved.name;if(Array.isArray(saved.parts)&&saved.parts.length)parts.splice(0,parts.length,...saved.parts);if(Array.isArray(saved.frames))frames=saved.frames}}catch(e){}
+ $("saveModelProject").onclick=()=>{try{localStorage.setItem("mmb-model-studio",JSON.stringify({name:$("modelName").value,parts,frames,texture:modelTextureData}));say("تم حفظ المشروع على هذا الجهاز.")}catch(e){say("تعذر الحفظ في مساحة المتصفح.")}};
+ try{const saved=JSON.parse(localStorage.getItem("mmb-model-studio")||"null");if(saved){if(saved.name)$("modelName").value=saved.name;if(Array.isArray(saved.parts)&&saved.parts.length)parts.splice(0,parts.length,...saved.parts);if(Array.isArray(saved.frames))frames=saved.frames;if(typeof saved.texture==="string")modelTextureData=saved.texture}}catch(e){}
  rebuild();frameText();
 })();
