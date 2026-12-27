@@ -16,7 +16,7 @@ In **Render → mods-maker-builder-api → Environment**, set:
 
 - `NODE_ENV=production`
 - `CORS_ORIGINS=https://ilyes933-ui.github.io`
-- `AI_MODELS_JSON` to a valid JSON array of model entries. If it is blank or unset, the backend now defaults to Gemini 3.8 Flash.
+- `AI_MODELS_JSON` to a valid JSON array of model entries. If it is blank, unset, invalid, or set to an empty array (`[]`), the backend defaults to Gemini 3.8 Flash.
 - `GEMINI_API_KEY` to your private Gemini API key (enter it only in Render, never in GitHub or chat).
 
 A model entry has this format:
