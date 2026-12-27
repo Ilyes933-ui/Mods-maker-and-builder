@@ -7,9 +7,11 @@
   const sendButton = $("sendAiRequest");
   if (!urlInput || !status || !modelSelect || !connectButton || !sendButton) return;
 
-  const savedUrl = localStorage.getItem("mmb-ai-backend-url") || "";
+  const DEFAULT_BACKEND_URL = "https://mods-maker-backend.onrender.com";
+  const savedUrl = localStorage.getItem("mmb-ai-backend-url") || DEFAULT_BACKEND_URL;
   urlInput.value = savedUrl;
   let connected = false;
+  setStatus("رابط الخادم جاهز. اضغط اختبار الاتصال لتحميل النماذج المهيأة.");
 
   function baseUrl() {
     return urlInput.value.trim().replace(/\/$/, "");
