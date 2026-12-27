@@ -1,27 +1,63 @@
 # Mods Maker & Builder API
 
-This is the first deployable backend foundation. GitHub Pages serves only static files; it cannot run this Node.js server. Deploy this folder as a separate web service (the included Render blueprint is one option).
+This Node.js service powers the website's AI assistant. GitHub Pages serves the frontend only; this backend must be deployed separately (the repository includes a Render blueprint).
 
 ## Local run
 1. Install Node.js 20 or newer.
 2. In this folder run `npm install`.
-3. Copy `.env.example` to `.env` and configure the provider settings.
-4. Run `npm run dev`.
-5. Check `http://localhost:3000/health`.
+3. Copy `.env.example` to `.env`.
+4. Add at least one provider API key and a non-empty `AI_MODELS_JSON` value.
+5. Run `npm run dev`.
+6. Check `http://localhost:3000/health` and `http://localhost:3000/api/ai/models`.
 
-## Environment
-- `AI_API_BASE_URL`: base URL for an OpenAI-compatible API (not including `/chat/completions`).
-- `AI_API_KEY`: secret API key. Set it only in the hosting provider's secret/environment settings.
-- `AI_DEFAULT_MODEL`: exact model identifier accepted by that provider.
-- `AI_MODELS_JSON`: JSON array of model choices exposed to the frontend. Each item has `id`, `name`, and `provider` (openai, xai, anthropic, gemini, deepseek, or compatible).
-- `CORS_ORIGINS`: comma-separated allowed browser origins.
+## Required Render environment settings
+
+In **Render → mods-maker-builder-api → Environment**, set:
+
+- `NODE_ENV=production`
+- `CORS_ORIGINS=https://ilyes933-ui.github.io`
+- `AI_MODELS_JSON` to a valid JSON array of model entries.
+- The server-side API key for every provider you use.
+
+A model entry has this format:
+
+```json
+[
+  {
+    "id": "EXACT_MODEL_ID_FROM_PROVIDER",
+    "name": "Model display name",
+    "provider": "openai"
+  }
+]
+```
+
+Replace the example ID with the exact model identifier shown by your provider. You can add multiple entries, up to ten are used by the compare endpoint. The server does not create provider accounts or API keys automatically.
+
+## Provider environment variables
+
+| Provider value | Required secret | Optional base URL |
+|---|---|---|
+| `openai` | `OPENAI_API_KEY` | `OPENAI_API_BASE_URL` |
+| `xai` or `grok` | `XAI_API_KEY` | `XAI_API_BASE_URL` |
+| `deepseek` | `DEEPSEEK_API_KEY` | `DEEPSEEK_API_BASE_URL` |
+| `anthropic` or `claude` | `ANTHROPIC_API_KEY` | `ANTHROPIC_API_BASE_URL` |
+| `google` or `gemini` | `GEMINI_API_KEY` | `GEMINI_API_BASE_URL` |
+| `compatible` | `AI_API_KEY` | `AI_API_BASE_URL` |
+
+## Diagnose the website's current AI status
+
+- `GET /health`: confirms that the backend process is running.
+- `GET /api/ai/models`: lists the configured model entries and reports whether their provider credentials are present.
+- If the response is `{"models":[],"configured":false}`, `AI_MODELS_JSON` is empty, missing, or invalid. Add a valid JSON array in Render and redeploy/restart.
+- If a model appears with `"configured":false`, add its provider key (and base URL when required) in Render.
+- After deployment, paste the Render service URL into the AI workspace and press **Test connection**.
 
 ## Routes
 - `GET /health`
 - `GET /api/ai/models`
-- `POST /api/ai/chat` with `{ "message": "...", "model": "provider/model-id" }`\n- `POST /api/ai/compare` with `{ "message": "...", "models": ["model-a", "model-b"] }`; compares up to 10 model IDs that are explicitly listed in `AI_MODELS_JSON` and uses the same server-side provider credentials.
+- `POST /api/ai/chat` with `{ "message": "...", "model": "exact-model-id" }`
+- `POST /api/ai/compare` with `{ "message": "...", "models": ["model-a", "model-b"] }`
 
-Provider adapters are included for OpenAI-compatible OpenAI, xAI/Grok, and DeepSeek APIs, plus native Anthropic/Claude Messages and Google/Gemini generateContent APIs. Each model entry in AI_MODELS_JSON must include its exact provider model ID, display name, and provider value. Only providers with a server-side key are marked configured. Never put provider keys in browser code.
+## Security and cost
 
-## Security
-Never place provider keys in GitHub Pages files, browser JavaScript, or committed environment files. Add authentication, persistent database storage, upload scanning, and isolated build workers before enabling public accounts, uploads, marketplace publishing, or compilation.
+Never put provider API keys in GitHub, frontend JavaScript, or browser storage. Add authentication, persistent database storage, upload scanning, and isolated build workers before enabling public accounts, public uploads, marketplace publishing, or compilation. Provider usage may incur costs; check each provider's current terms and usage limits before enabling a key.
