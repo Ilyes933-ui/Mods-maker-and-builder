@@ -1,0 +1,11 @@
+{
+  "name": "Mods Maker and Builder",
+  "short_name": "MMB Studio",
+  "description": "Minecraft content creation workspace",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10151f",
+  "theme_color": "#10151f",
+  "icons": []
+}
