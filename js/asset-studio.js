@@ -36,7 +36,8 @@ function init(){if(!window.THREE){$('renderStatus').textContent='تعذر تحم
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x17243a,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.13;floor.receiveShadow=true;scene.add(floor);
  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render()}
  new ResizeObserver(resize).observe(host);resize();makeModel();
- const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();\n canvas.addEventListener('pointerdown',e=>{drag=true;pointerStart={x:e.clientX,y:e.clientY};lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+ canvas.addEventListener('pointerdown',e=>{drag=true;pointerStart={x:e.clientX,y:e.clientY};lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;root.rotation.y+=(e.clientX-lastX)*.009;root.rotation.x=Math.max(-.6,Math.min(.6,root.rotation.x+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY;render()});
  canvas.addEventListener('pointerup',e=>{if(drag&&pointerStart&&Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)<5){const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(parts,false);if(hits.length)selectPart(hits[0].object)}drag=false;pointerStart=null});canvas.addEventListener('pointercancel',()=>{drag=false;pointerStart=null});
  canvas.addEventListener('wheel',e=>{e.preventDefault();camera.position.multiplyScalar(e.deltaY>0?1.08:.92);camera.position.clampLength(2.5,15);render()},{passive:false});
