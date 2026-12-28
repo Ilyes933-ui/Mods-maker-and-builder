@@ -35,6 +35,6 @@ function applyWorkbench(c){
  sels.forEach((sel,i)=>{const e=document.querySelector(sel);if(e&&d.titles[i])e.textContent=d.titles[i]});
 }
 function apply(c){if(!native[c])c="en";localStorage.setItem("mmb-language",c);setDir(c);const d=native[c];if(d){document.querySelectorAll("[data-i18n]").forEach(e=>{if(d[e.dataset.i18n])e.textContent=d[e.dataset.i18n]});document.querySelectorAll("[data-i18n-placeholder]").forEach(e=>{if(d[e.dataset.i18nPlaceholder])e.placeholder=d[e.dataset.i18nPlaceholder]})}applyWorkbench(c);}
-document.addEventListener("DOMContentLoaded",()=>{const s=document.getElementById("languageSelect");if(s){s.innerHTML=langs.filter(x=>native[x[0]]).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("");const c=localStorage.getItem("mmb-language")||document.documentElement.lang||"en";s.value=native[c]?c:"en";apply(s.value);s.addEventListener("change",()=>apply(s.value))}
+document.addEventListener("DOMContentLoaded",()=>{const s=document.getElementById("languageSelect");if(s){s.innerHTML='<optgroup label="Available translations">'+langs.filter(x=>native[x[0]]).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("")+'</optgroup><optgroup label="Translation packs not yet available">'+langs.filter(x=>!native[x[0]]).map(x=>'<option value="'+x[0]+'" disabled>'+x[1]+' — coming soon</option>').join("")+'</optgroup>';const c=localStorage.getItem("mmb-language")||document.documentElement.lang||"en";s.value=native[c]?c:"en";apply(s.value);s.addEventListener("change",()=>apply(s.value))}
 });
 })();
