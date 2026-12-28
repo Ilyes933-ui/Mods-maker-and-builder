@@ -75,7 +75,13 @@
       </div>
       <div class="canvas-wrap"><canvas id="capeCanvas" width="64" height="32" aria-label="محرر الكاب 64 في 32"></canvas></div>
       <div class="skin-actions"><label class="file-button">استيراد كاب PNG<input type="file" id="importCape" accept="image/png"></label><button class="primary" id="downloadCape">تنزيل Cape PNG</button></div>
-      <p class="hint">تنبيه توافق: يمكن تصميم الكاب وتصديره كصورة PNG مستقلة، لكن Minecraft Bedrock لا يتيح إضافة كاب مخصص قابل للارتداء إلى Skin Pack عادي عبر skins.json. لن نضعه في الباك على أنه كاب يعمل داخل اللعبة.</p>
+      <p class="hint">تنبيه توافق: يمكن تصميم الكاب وتصديره كصورة PNG مستقلة، لكن Minecraft Bedrock لا يتيح إضافة كاب مخصص قابل للارتداء إلى Skin Pack عادي عبر skins.json. لن نضعه في الباك على أنه كاب يعمل داخل اللعبة.</p>\n      <div class="divider"></div>
+      <h3>صانع باكات الكابات</h3>
+      <p class="hint">اجمع تصاميم كابات متعددة في ملف ZIP واحد مع فهرس وأسماء للتصاميم.</p>
+      <div class="pack-form"><label>اسم باك الكابات <input id="capePackName" maxlength="48" value="My Cape Collection"></label><label>إضافة صور كابات PNG <input id="capePackFiles" type="file" accept="image/png" multiple></label></div>
+      <div class="skin-actions"><button id="addCurrentCape">إضافة التصميم الحالي</button><button class="primary" id="exportCapePack">إنشاء باك الكابات ZIP</button></div>
+      <div id="capePackList" class="saved-list"></div><p class="hint" id="capePackStatus" aria-live="polite">يمكنك إضافة عدة تصاميم ثم تصديرها معاً.</p>
+
     </section>
   </section>
   <footer class="skin-footer">Mods Maker and Builder · Skin Studio</footer>
