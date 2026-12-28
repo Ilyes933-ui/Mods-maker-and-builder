@@ -11,7 +11,7 @@
 <main class="skin-shell">
   <a class="back-link" href="../pages/workbench.html#pane-skin">← العودة إلى مساحة العمل</a>
   <header class="skin-header"><div class="eyebrow">MODS MAKER & BUILDER · CHARACTER LAB</div><h1>استوديو السكنات ثلاثي الأبعاد</h1><p>ارسم السكن، عاين الشخصية، جرّب ألوان الملابس والإكسسوارات، واحفظ أعمالك على جهازك.</p></header>
-  <nav class="skin-nav"><button class="active" data-view="editor">المحرر</button><button data-view="wardrobe">خزانة الملابس</button><button data-view="library">مكتبتي</button></nav>
+  <nav class="skin-nav"><button class="active" data-view="editor">المحرر</button><button data-view="wardrobe">خزانة الملابس</button><button data-view="library">مكتبتي</button><button data-view="packs">صانع الباكات والكابات</button></nav>
   <section class="skin-view active" id="view-editor">
     <div class="skin-layout">
       <section class="skin-panel">
@@ -53,8 +53,33 @@
   <section class="skin-view" id="view-library">
     <section class="skin-panel"><div class="panel-heading"><div><h2>مكتبتي</h2><p>السكنات والأطقم المحفوظة محلياً في هذا المتصفح.</p></div><button id="refreshLibrary">تحديث</button></div><div id="skinLibrary" class="saved-list"></div><p class="hint">الحفظ محلي على هذا الجهاز حالياً؛ المزامنة بين الأجهزة تحتاج تسجيل الدخول وتخزيناً سحابياً.</p></section>
   </section>
+  <section class="skin-view" id="view-packs">
+    <section class="skin-panel">
+      <div class="panel-heading"><div><h2>صانع باكات السكنات</h2><p>اجمع السكنات المحفوظة في حزمة Bedrock قابلة للاستيراد.</p></div></div>
+      <div class="pack-form">
+        <label>اسم الباك <input id="packName" type="text" maxlength="48" value="My MMB Skin Pack"></label>
+        <label>اسم المنشئ <input id="packAuthor" type="text" maxlength="40" value="MMB Creator"></label>
+        <label>نوع النموذج الافتراضي <select id="packModel"><option value="geometry.humanoid.custom">Classic (Steve)</option><option value="geometry.humanoid.customSlim">Slim (Alex)</option></select></label>
+      </div>
+      <p class="hint">اختر السكنات من مكتبتك ثم أنشئ ملف .mcpack. يجب أن تكون صور السكنات PNG بمقاس 64×64.</p>
+      <div id="packSkinChoices" class="pack-choices"></div>
+      <div class="skin-actions"><button id="selectAllPack">تحديد الكل</button><button class="primary" id="exportSkinPack">إنشاء وتنزيل .mcpack</button></div>
+      <p class="hint" id="packStatus" aria-live="polite">احفظ سكناتك أولاً في «مكتبتي» لتظهر هنا.</p>
+    </section>
+    <section class="skin-panel" style="margin-top:16px">
+      <div class="panel-heading"><div><h2>مصمم الكابات</h2><p>ارسم كاباً منفصلاً بمقاس 64×32 بكسل.</p></div></div>
+      <div class="skin-tools">
+        <label>اللون <input type="color" id="capeBrushColor" value="#8b4de8"></label>
+        <label>الأداة <select id="capeTool"><option value="pen">قلم</option><option value="eraser">ممحاة</option><option value="fill">ملء</option></select></label>
+        <button id="clearCapeCanvas">مسح</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="capeCanvas" width="64" height="32" aria-label="محرر الكاب 64 في 32"></canvas></div>
+      <div class="skin-actions"><label class="file-button">استيراد كاب PNG<input type="file" id="importCape" accept="image/png"></label><button class="primary" id="downloadCape">تنزيل Cape PNG</button></div>
+      <p class="hint">تنبيه توافق: يمكن تصميم الكاب وتصديره كصورة PNG مستقلة، لكن Minecraft Bedrock لا يتيح إضافة كاب مخصص قابل للارتداء إلى Skin Pack عادي عبر skins.json. لن نضعه في الباك على أنه كاب يعمل داخل اللعبة.</p>
+    </section>
+  </section>
   <footer class="skin-footer">Mods Maker and Builder · Skin Studio</footer>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="../js/skin-studio.js"></script>
 </body></html>
