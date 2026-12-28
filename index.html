@@ -1,38 +1,17 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f1115"><meta name="description" content="Mods Maker and Builder — Minecraft creation tools for Java and Bedrock.">
-<title>Mods Maker and Builder</title>
-<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg">
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-body{font-family:system-ui,"Segoe UI",sans-serif;background:#0f1115;color:#e2e8f0}
-.pixel-border{box-shadow:inset 0 -3px 0 #0005}.card-hover{transition:transform .2s,border-color .2s}.card-hover:hover{transform:translateY(-4px);border-color:#10b981}
-:focus-visible{outline:2px solid #34d399;outline-offset:3px}#languageSelect{max-width:180px;background:#0f1115;border:1px solid #475569;border-radius:9px;padding:8px;color:#e2e8f0}
-</style>
-</head>
-<body class="min-h-screen flex flex-col">
-<header class="sticky top-0 z-30 bg-[#161920]/95 backdrop-blur border-b border-slate-800">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
-<a href="index.html" class="flex items-center gap-3 w-full md:w-auto"><span class="w-10 h-10 rounded-lg bg-emerald-500 text-slate-950 font-black text-2xl grid place-items-center pixel-border">M</span><span><b class="text-xl text-white">Mods Maker <span class="text-emerald-400">&amp; Builder</span></b><small id="brandSubtitle" class="block text-xs text-slate-400">مركز أدوات وإضافات ماين كرافت</small></span></a>
-<div class="flex flex-wrap items-center gap-2 w-full md:w-auto"><label class="sr-only" for="languageSelect">Language</label><select id="languageSelect" aria-label="Language"></select><input id="searchInput" type="search" placeholder="ابحث عن مود، سكن، أداة أو .mcaddon..." class="w-full md:w-64 bg-[#0f1115] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl py-2.5 px-4 text-sm text-white"><a id="createLink" href="pages/workbench.html" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm pixel-border">+ إنشاء / رفع حزمة</a></div>
-</div>
-<nav id="categoryTabs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex gap-2 overflow-x-auto" aria-label="Tool categories">
-<button data-cat="all" class="tab-btn bg-emerald-500 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-sm whitespace-nowrap">الكل</button>
-<button data-cat="tools" class="tab-btn bg-slate-800 text-slate-200 px-4 py-1.5 rounded-lg text-sm whitespace-nowrap">أدوات الصناعة</button>
-<button data-cat="addons" class="tab-btn bg-slate-800 text-slate-200 px-4 py-1.5 rounded-lg text-sm whitespace-nowrap">إضافات ومودات</button>
-<button data-cat="skins" class="tab-btn bg-slate-800 text-slate-200 px-4 py-1.5 rounded-lg text-sm whitespace-nowrap">سكنات 3D</button>
-<button data-cat="shaders" class="tab-btn bg-slate-800 text-slate-200 px-4 py-1.5 rounded-lg text-sm whitespace-nowrap">شيدرات وموارد</button>
-</nav></header>
-<main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
-<section class="mb-8 rounded-2xl bg-gradient-to-l from-emerald-950/60 via-[#161920] to-[#161920] border border-emerald-500/30 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-<div><span id="heroEyebrow" class="inline-block bg-emerald-500/20 text-emerald-300 text-xs font-bold px-2.5 py-1 rounded-md mb-2">أدوات المطورين واللاعبين</span><h1 id="heroTitle" class="text-xl sm:text-2xl font-bold text-white mb-1">اصنع إضافتك أو سكنك مباشرة بدون تعقيد</h1><p id="heroText" class="text-sm text-slate-400">منصة واحدة لصناعة محتوى Minecraft، مع أدوات Java وBedrock واستوديوهات التصميم.</p></div>
-<div class="flex flex-wrap gap-3"><a id="heroModLink" href="pages/workbench.html#pane-mod" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm pixel-border">فتح صانع المودات</a><a id="heroStudioLink" href="pages/asset-studio.html" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-sm border border-slate-700">محرر التصميم 3D</a></div>
-</section>
-<div class="flex flex-wrap items-center justify-between gap-4 mb-6"><h2 id="toolsHeading" class="text-lg font-bold text-white">الأدوات والاستوديوهات <span id="resultCount" class="text-sm font-normal text-slate-400"></span></h2><label class="sr-only" for="sortFilter">Sort tools</label><select id="sortFilter" class="bg-[#161920] border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-1.5"><option value="alpha">الاسم: أ إلى ي</option><option value="newest">الأحدث</option></select></div>
-<div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-live="polite"></div>
-</main>
-<footer id="footerText" class="border-t border-slate-800 bg-[#12151b] py-6 text-center text-xs text-slate-500">© 2026 Mods Maker and Builder — منصة صناعة محتوى Minecraft</footer>
-<script src="js/language.js"></script><script src="js/home-catalog.js"></script>
-</body></html>
+<title>Mods Maker and Builder</title><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="css/home.css">
+</head><body>
+<header class="site-header"><div class="header-inner">
+<a href="index.html" class="brand"><span class="brand-mark">M</span><span><span class="brand-name">Mods Maker <span>&amp; Builder</span></span><small id="brandSubtitle" class="brand-subtitle">مركز أدوات وإضافات ماين كرافت</small></span></a>
+<div class="header-controls"><label class="sr-only" for="languageSelect">Language</label><select id="languageSelect" class="language-select" aria-label="Language"></select><input id="searchInput" class="search-input" type="search" placeholder="ابحث عن مود، سكن، أداة أو .mcaddon..." aria-label="Search tools"><a id="createLink" class="primary-link" href="pages/workbench.html">+ إنشاء / رفع حزمة</a></div></div>
+<nav id="categoryTabs" class="category-nav" aria-label="Tool categories">
+<button data-cat="all" class="tab-btn active">الكل</button><button data-cat="tools" class="tab-btn">أدوات الصناعة</button><button data-cat="addons" class="tab-btn">إضافات ومودات</button><button data-cat="skins" class="tab-btn">سكنات 3D</button><button data-cat="shaders" class="tab-btn">شيدرات وموارد</button></nav></header>
+<main class="home-main">
+<section class="hero"><div class="hero-copy"><span id="heroEyebrow" class="hero-eyebrow">أدوات المطورين واللاعبين</span><h1 id="heroTitle">اصنع إضافتك أو سكنك مباشرة بدون تعقيد</h1><p id="heroText">منصة واحدة لصناعة محتوى Minecraft، مع أدوات Java وBedrock واستوديوهات التصميم.</p></div><div class="hero-actions"><a id="heroModLink" class="primary-link" href="pages/workbench.html#pane-mod">فتح صانع المودات</a><a id="heroStudioLink" class="secondary-link" href="pages/asset-studio.html">محرر التصميم 3D</a></div></section>
+<div class="section-toolbar"><h2 id="toolsHeading">الأدوات والاستوديوهات <span id="resultCount" class="result-count"></span></h2><label class="sr-only" for="sortFilter">Sort tools</label><select id="sortFilter" class="sort-select"><option value="alpha">الاسم: أ إلى ي</option><option value="newest">الأحدث</option></select></div>
+<div id="cardsGrid" class="cards-grid" aria-live="polite"></div></main>
+<footer id="footerText" class="site-footer">© 2026 Mods Maker and Builder — منصة صناعة محتوى Minecraft</footer>
+<script src="js/language.js"></script><script src="js/home-catalog.js"></script></body></html>
