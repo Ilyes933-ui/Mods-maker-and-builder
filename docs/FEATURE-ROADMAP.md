@@ -106,3 +106,52 @@ These are original product requirements inspired by publicly listed capabilities
 - [ ] Clearly label each capability as Working, Experimental, Planned, or Unsupported.
 - [ ] Do not claim direct in-game installation from a website unless the browser, device, and Minecraft import flow actually support it.
 - [ ] AI generation requires a configured server-side provider; provide a useful manual editor when AI is unavailable.
+
+
+## 6. Popular Skins app — skin discovery, editing, wardrobe, and community
+
+This section is based on the uploaded Android package metadata and its bundled app resources. It describes feature requirements for an original MMB implementation; it does not copy the app's code, skin images, branding, or proprietary content.
+
+### Skin discovery and browsing
+- [ ] Trending and popular skins feed.
+- [ ] Browse skins by categories and tags.
+- [ ] Search skins and creators.
+- [ ] Skin detail page with author attribution, preview, and related skins.
+- [ ] Favorite skins and a personal saved-skins collection.
+- [ ] Recently viewed skins and curated collections.
+
+### Skin editor and 3D preview
+- [ ] Import an existing skin image from the device.
+- [ ] Edit the skin on a pixel canvas with color palette, brush, eraser, fill, undo, and redo.
+- [ ] Live 3D character preview with rotate, zoom, and fullscreen modes.
+- [ ] Support classic/wide and slim character model variants where the skin format supports them.
+- [ ] Save editable skin projects and export standard skin PNG files.
+- [ ] Validate image dimensions and skin layout before export.
+
+### Wardrobe and outfit customization
+- [ ] Layered wardrobe with separate slots for tops, bottoms, shoes, headwear, and accessories.
+- [ ] Mix and match clothing and accessory layers on a live 3D character preview.
+- [ ] Toggle individual wardrobe items on and off.
+- [ ] Color adjustment tools for supported wardrobe layers, including hue/brightness controls and reset.
+- [ ] Save, rename, duplicate, and restore outfit presets.
+- [ ] Export a composed result as a compatible skin where technically possible; clearly explain when an accessory cannot be represented in a standard skin texture.
+
+### Creator community
+- [ ] Creator profiles and public skin galleries.
+- [ ] Publish a skin with title, description, tags, and source attribution.
+- [ ] Follow creators and view a personalized feed.
+- [ ] Community posts and skin showcases.
+- [ ] Likes, comments, notifications, and private inbox with reporting and moderation controls.
+- [ ] Credit original creators when a skin is remixed or edited from a community post.
+
+### Minecraft export and account library
+- [ ] Export individual skin PNG files.
+- [ ] Generate Bedrock skin-pack packages with manifest and metadata when all required fields are present.
+- [ ] Provide Java skin download and clear instructions for applying it through supported Minecraft account/profile workflows.
+- [ ] Keep local drafts and cloud-saved skins separate, with clear sync status and recovery options.
+
+### Implementation and rights safeguards
+- [ ] Use original or properly licensed sample wardrobe assets; do not extract or redistribute the uploaded app's bundled clothing images.
+- [ ] Make community uploads subject to moderation, file validation, creator attribution, and takedown/report workflows.
+- [ ] Do not promise that every wardrobe accessory can be baked into a standard Minecraft skin; validate the output and explain limitations.
+- [ ] Mark features Working only after real import, edit, save, preview, and export tests pass.
