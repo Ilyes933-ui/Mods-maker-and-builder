@@ -1,0 +1,17 @@
+{
+  "name": "mods-maker-and-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minecraft creation platform and Android wrapper",
+  "scripts": {
+    "build:web": "node scripts/build-android-web.mjs",
+    "android:sync": "npm run build:web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}
