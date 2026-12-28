@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151f">
+<title>3D Asset Studio · Mods Maker and Builder</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/asset-studio.css">
+</head>
+<body class="dashboard-page asset-page">
+<main class="asset-shell">
+  <a class="back-link" href="../index.html">← العودة إلى الرئيسية</a>
+  <header class="asset-header">
+    <div><div class="eyebrow">MODS MAKER & BUILDER · 3D CREATION LAB</div>
+    <h1>استوديو التصميم ثلاثي الأبعاد</h1>
+    <p>صمّم الأصول، عدّل المجسمات والخامات، وعاين النتيجة مباشرة.</p></div>
+    <span class="live-dot">3D WORKSPACE</span>
+  </header>
+
+  <nav class="asset-types" aria-label="نوع الأصل">
+    <button class="active" data-kind="skin">السكنات</button>
+    <button data-kind="cape">العباءات</button>
+    <button data-kind="texture">التكسترات</button>
+    <button data-kind="item">الأيتمات</button>
+    <button data-kind="block">البلوكات</button>
+  </nav>
+
+  <section class="asset-workspace">
+    <section class="asset-stage-panel">
+      <div class="asset-stage-heading">
+        <div><strong id="assetTitle">مصمم السكنات 3D</strong><small id="assetSubtitle">معاينة مجسم الشخصية وتعديل أجزائه</small></div>
+        <div class="stage-actions"><button id="resetCamera">إعادة العرض</button><button id="gridToggle" aria-pressed="true">الشبكة</button></div>
+      </div>
+      <div id="assetViewport" class="asset-viewport">
+        <canvas id="assetCanvas" aria-label="عارض التصميم ثلاثي الأبعاد"></canvas>
+        <span class="viewport-hint">اسحب للتدوير · عجلة الفأرة للتكبير</span>
+        <span class="viewport-tag">LIVE 3D PREVIEW</span>
+      </div>
+      <div class="stage-footer">
+        <span id="modelInfo">المشهد: شخصية Minecraft</span>
+        <span id="renderStatus" role="status">جاهز للتصميم</span>
+      </div>
+    </section>
+
+    <aside class="asset-controls">
+      <section class="control-card">
+        <h2>خصائص المجسم</h2>
+        <label>الجزء المحدد<select id="partSelect"></select></label>
+        <div class="control-grid">
+          <label>العرض<input id="partWidth" type="number" min="0.1" max="16" step="0.1" value="1"></label>
+          <label>الارتفاع<input id="partHeight" type="number" min="0.1" max="16" step="0.1" value="1"></label>
+          <label>العمق<input id="partDepth" type="number" min="0.1" max="16" step="0.1" value="1"></label>
+          <label>الموضع X<input id="partX" type="number" step="0.1" value="0"></label>
+          <label>الموضع Y<input id="partY" type="number" step="0.1" value="0"></label>
+          <label>الموضع Z<input id="partZ" type="number" step="0.1" value="0"></label>
+        </div>
+        <label>لون الجزء<input id="partColor" type="color" value="#70b85a"></label>
+        <div class="control-actions"><button class="primary" id="applyPart">تطبيق التعديلات</button><button id="duplicatePart">نسخ الجزء</button><button id="removePart">حذف الجزء</button></div>
+        <button id="addPart" class="wide-button">＋ إضافة مكعب جديد</button>
+      </section>
+
+      <section class="control-card">
+        <h2>الخامات والتكسترات</h2>
+        <label>رفع صورة خامة PNG/JPG/WebP<input id="textureUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <label>لون الرسم<input id="paintColor" type="color" value="#70b85a"></label>
+        <div class="paint-tools">
+          <button class="active" data-tool="pen">قلم</button><button data-tool="eraser">ممحاة</button><button data-tool="fill">ملء</button>
+        </div>
+        <div class="texture-board-wrap"><canvas id="textureBoard" width="64" height="64"></canvas></div>
+        <div class="control-actions"><button id="clearTexture">مسح الخامة</button><button id="downloadTexture">تنزيل PNG</button></div>
+        <button class="wide-button" id="applyTexture">تطبيق الخامة على المجسم</button>
+      </section>
+    </aside>
+  </section>
+
+  <section class="asset-bottom-grid">
+    <article class="control-card">
+      <h2>التصدير والحفظ</h2>
+      <label>اسم الملف<input id="assetName" maxlength="48" value="my_minecraft_asset"></label>
+      <label>المنصة المستهدفة<select id="targetEdition"><option value="bedrock">Minecraft Bedrock</option><option value="java">Minecraft Java</option><option value="generic">نموذج عام OBJ</option></select></label>
+      <div class="control-actions">
+        <button class="primary" id="exportModel">تصدير النموذج</button>
+        <button id="saveProject">حفظ المشروع</button>
+        <button id="loadProject">تحميل المشروع</button>
+      </div>
+      <p class="asset-note" id="exportStatus" role="status">اختر نوع الأصل ثم عدّل المجسم والخامة.</p>
+    </article>
+    <article class="control-card">
+      <h2>أدوات السكنات والعباءات</h2>
+      <p>محرر السكنات الحالي يدعم قالب PNG ‏64×64 ومعاينة شخصية ثلاثية الأبعاد، ومحرر العباءات يدعم PNG ‏64×32.</p>
+      <div class="control-actions">
+        <a class="button primary" href="skin-studio.html">فتح محرر السكنات والعباءات</a>
+      </div>
+      <p class="asset-note">تنبيه توافق: ملفات النماذج والخامات تحتاج ربطاً داخل Resource Pack أو Add-on وفق المنصة وإصدار اللعبة. لا يعني تصدير OBJ أو JSON أنه مود جاهز للتثبيت.</p>
+    </article>
+  </section>
+  <footer class="asset-footer">Mods Maker and Builder · 3D Asset Studio</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../js/asset-studio.js"></script>
+</body></html>
