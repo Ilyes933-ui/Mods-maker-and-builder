@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10151f">
+<title>الحساب والتقييم | Mods Maker and Builder</title>
+<link rel="manifest" href="../app.webmanifest"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/responsive.css">
+<style>
+.account-page{max-width:900px;margin:30px auto;padding:20px}.account-page .back{color:var(--accent)}.account-head{padding:24px 0}.account-head h1{font-size:clamp(30px,5vw,44px)}.account-head p,.account-card>p{color:var(--muted)}.account-card{padding:24px;margin:22px 0;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.account-card h2{margin-top:0}.account-card label{display:block;margin:14px 0}.account-card input:not([type=checkbox]),.account-card select,.account-card textarea{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit}.account-card button{padding:11px 16px;margin:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer}.account-card button.primary{background:linear-gradient(120deg,var(--accent),var(--accent2));color:white;border:0}.account-status{min-height:1.5em;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="account-page">
+<a class="back" href="../index.html">← الصفحة الرئيسية</a>
+<header class="account-head"><div class="eyebrow">MODS MAKER & BUILDER</div><h1>الحساب والتقييم</h1><p>هذه صفحة مستقلة لإدارة حسابك وإرسال تقييم أو ملاحظة حول المنصة.</p></header>
+<section class="account-card" id="accountPanel"><h2>الحساب وتسجيل الدخول</h2><p>أنشئ حساباً أو سجّل الدخول. تتطلب الخدمة تفعيل Supabase في إعدادات الخادم.</p>
+<div class="form-grid"><label>البريد الإلكتروني<input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com"></label><label>كلمة المرور<input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></label></div>
+<div><button class="primary" id="accountSignIn">تسجيل الدخول</button><button id="accountSignUp">إنشاء حساب</button><button id="accountSignOut" hidden>تسجيل الخروج</button></div><p class="account-status" id="accountStatus" aria-live="polite">جارٍ التحقق من إعداد الحسابات...</p></section>
+<section class="account-card" id="feedbackPanel"><h2>التقييم وإرسال ملاحظة</h2><p>أرسل تقييمك أو بلّغ عن مشكلة، ويمكنك وصف الخطوات التي أدت إليها.</p>
+<div class="form-grid"><label>تقييم الموقع<select id="feedbackRating"><option value="5">5 — ممتاز</option><option value="4">4 — جيد جداً</option><option value="3">3 — متوسط</option><option value="2">2 — يحتاج تحسين</option><option value="1">1 — سيئ</option></select></label><label>نوع الملاحظة<select id="feedbackCategory"><option>مشكلة / Bug</option><option>اقتراح ميزة</option><option>مشكلة ترجمة</option><option>مشكلة حساب</option><option>مشكلة تحويل</option><option>أخرى</option></select></label></div>
+<label>البريد للتواصل (اختياري)<input id="feedbackEmail" type="email" placeholder="name@example.com"></label><label>تفاصيل المشكلة أو الاقتراح<textarea id="feedbackMessage" rows="5" minlength="8" maxlength="5000" placeholder="ما الذي حدث؟ وما الخطوات التي أدت للمشكلة؟"></textarea></label>
+<button class="primary" id="sendFeedback">إرسال التقييم والملاحظة</button><p class="account-status" id="feedbackStatus" aria-live="polite"></p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/account-feedback.js"></script>
+</body></html>
