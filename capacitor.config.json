@@ -1,0 +1,9 @@
+{
+  "appId": "com.modsmaker.builder",
+  "appName": "Mods Maker and Builder",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
