@@ -25,5 +25,8 @@ jobs:
           node --check js/converter-engine.js
           node --check js/account-feedback.js
           node --check js/home.js
+          node --check js/home-catalog.js
           node --check js/extras.js
           node --check backend/src/server.js
+      - name: Validate local page links and anchors
+        run: node scripts/validate-site.mjs
