@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151f">
+<title>Skin Studio · Mods Maker and Builder</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/skin-studio.css">
+</head>
+<body class="dashboard-page skin-page">
+<main class="skin-shell">
+  <a class="back-link" href="../pages/workbench.html#pane-skin">← العودة إلى مساحة العمل</a>
+  <header class="skin-header"><div class="eyebrow">MODS MAKER & BUILDER · CHARACTER LAB</div><h1>استوديو السكنات ثلاثي الأبعاد</h1><p>ارسم السكن، عاين الشخصية، جرّب ألوان الملابس والإكسسوارات، واحفظ أعمالك على جهازك.</p></header>
+  <nav class="skin-nav"><button class="active" data-view="editor">المحرر</button><button data-view="wardrobe">خزانة الملابس</button><button data-view="library">مكتبتي</button></nav>
+  <section class="skin-view active" id="view-editor">
+    <div class="skin-layout">
+      <section class="skin-panel">
+        <div class="panel-heading"><div><h2>محرر البكسل</h2><p>قالب سكن Minecraft قياسي 64×64</p></div><span class="live-dot">LOCAL</span></div>
+        <div class="skin-tools">
+          <label>اللون <input type="color" id="brushColor" value="#6d8cff"></label>
+          <label>الأداة <select id="tool"><option value="pen">قلم</option><option value="eraser">ممحاة</option><option value="fill">ملء</option><option value="picker">قطّارة</option></select></label>
+          <label>حجم القلم <input type="range" id="brushSize" min="1" max="5" value="1"></label>
+          <button id="undoBtn">تراجع</button><button id="redoBtn">إعادة</button><button id="clearBtn">مسح</button>
+        </div>
+        <div class="canvas-wrap"><canvas id="skinCanvas" width="64" height="64" aria-label="محرر السكن 64 في 64"></canvas></div>
+        <div class="skin-actions"><label class="file-button">استيراد PNG<input type="file" id="importSkin" accept="image/png"></label><button class="primary" id="downloadSkin">تنزيل PNG</button><button id="saveSkin">حفظ في مكتبتي</button></div>
+        <p class="hint" id="editorStatus" aria-live="polite">ابدأ بالرسم أو استورد سكن PNG بمقاس 64×64.</p>
+      </section>
+      <section class="skin-panel preview-panel">
+        <div class="panel-heading"><div><h2>معاينة الشخصية</h2><p>اسحب لتدوير الشخصية · استخدم التكبير</p></div><button id="resetView">إعادة العرض</button></div>
+        <div id="characterViewport" class="character-viewport"><canvas id="characterCanvas"></canvas><span class="preview-label">3D CHARACTER PREVIEW</span></div>
+        <div class="preview-controls"><label>التكبير <input id="zoom" type="range" min="65" max="150" value="100"></label><label>النموذج <select id="modelType"><option value="classic">Classic</option><option value="slim">Slim</option></select></label></div>
+        <div class="skin-actions"><button id="toggleCape">إظهار / إخفاء الكاب</button><button id="toggleHat">إظهار / إخفاء القبعة</button></div>
+        <p class="hint">المعاينة ثلاثية الأبعاد مبسطة لعرض الألوان والطبقات؛ تأكد من اختبار السكن داخل Minecraft قبل النشر.</p>
+      </section>
+    </div>
+  </section>
+  <section class="skin-view" id="view-wardrobe">
+    <section class="skin-panel">
+      <div class="panel-heading"><div><h2>خزانة الملابس</h2><p>اختبر ألواناً وإكسسوارات على معاينة الشخصية.</p></div></div>
+      <div class="wardrobe-grid">
+        <label>لون القميص <input type="color" id="shirtColor" value="#496bd8"></label>
+        <label>لون البنطال <input type="color" id="pantsColor" value="#293b62"></label>
+        <label>لون الحذاء <input type="color" id="shoeColor" value="#242832"></label>
+        <label>لون الكاب <input type="color" id="capeColor" value="#a33d62"></label>
+      </div>
+      <div class="wardrobe-options"><label><input type="checkbox" id="capeEnabled" checked> إظهار الكاب في المعاينة</label><label><input type="checkbox" id="hatEnabled" checked> إظهار القبعة في المعاينة</label></div>
+      <div class="skin-actions"><button class="primary" id="applyOutfit">تطبيق الألوان على المعاينة</button><button id="saveOutfit">حفظ طقم الملابس</button><button id="resetOutfit">إعادة الألوان الافتراضية</button></div>
+      <p class="hint">هذه ألوان معاينة مستقلة؛ لا تُدمج تلقائياً في صورة السكن. لتصدير الملابس داخل السكن، عدّل مناطق الصورة في محرر البكسل.</p>
+      <div id="outfitList" class="saved-list"></div>
+    </section>
+  </section>
+  <section class="skin-view" id="view-library">
+    <section class="skin-panel"><div class="panel-heading"><div><h2>مكتبتي</h2><p>السكنات والأطقم المحفوظة محلياً في هذا المتصفح.</p></div><button id="refreshLibrary">تحديث</button></div><div id="skinLibrary" class="saved-list"></div><p class="hint">الحفظ محلي على هذا الجهاز حالياً؛ المزامنة بين الأجهزة تحتاج تسجيل الدخول وتخزيناً سحابياً.</p></section>
+  </section>
+  <footer class="skin-footer">Mods Maker and Builder · Skin Studio</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../js/skin-studio.js"></script>
+</body></html>
