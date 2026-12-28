@@ -155,3 +155,15 @@ This section is based on the uploaded Android package metadata and its bundled a
 - [ ] Make community uploads subject to moderation, file validation, creator attribution, and takedown/report workflows.
 - [ ] Do not promise that every wardrobe accessory can be baked into a standard Minecraft skin; validate the output and explain limitations.
 - [ ] Mark features Working only after real import, edit, save, preview, and export tests pass.
+
+
+## 7. Skin pack and cape creation tools
+
+- [x] Build a Bedrock skin-pack ZIP exporter that creates a .mcpack with manifest.json, skins.json, localized names, and selected 64x64 PNG skins from the local library.
+- [x] Add a separate 64x32 cape texture drawing/import/export canvas.
+- [ ] Add per-skin Steve/Alex model selection in the pack builder.
+- [ ] Add full skin-pack validation and test imports on supported Minecraft Bedrock versions.
+- [ ] Add cloud storage and account synchronization for packs and cape designs.
+- [ ] Add cape preview mapping and format presets for external creator workflows.
+
+**Compatibility note:** the standard custom Bedrock skin-pack schema documents skin textures and player geometry, but does not provide a supported custom wearable-cape field. MMB therefore exports cape artwork as a separate PNG and does not claim it is wearable in-game through an ordinary skin pack.
