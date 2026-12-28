@@ -1,7 +1,7 @@
-const CACHE = "mmb-shell-v5";
+const CACHE = "mmb-shell-v6";
 const SHELL = [
-  "./", "./index.html", "./css/style.css", "./css/responsive.css",
-  "./css/workbench.css", "./js/app.js", "./js/language.js",
+  "./", "./index.html", "./css/home.css", "./css/style.css", "./css/responsive.css",
+  "./css/workbench.css", "./js/app.js", "./js/language.js", "./js/home-catalog.js",
   "./js/navigation.js", "./js/workbench.js", "./js/ai-client.js",
   "./js/advanced-studio.js", "./js/repair.js", "./js/converter-engine.js", "./js/account-feedback.js", "./pages/workbench.html", "./app.webmanifest", "./icon.svg"
 ];
