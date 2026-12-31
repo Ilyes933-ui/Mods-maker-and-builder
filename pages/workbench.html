@@ -35,8 +35,8 @@
 </div>
 <div class="model-export">
  <h3>التصدير حسب المنصة</h3>
- <div class="actions"><button id="exportBedrockGeometry" class="primary">تصدير Bedrock Geometry JSON</button><button id="exportBedrockAnimation">تصدير Bedrock Animation JSON</button><button id="exportJavaModel">حفظ مشروع Java JSON</button><button id="saveModelProject">حفظ المشروع محلياً</button></div>
- <p class="muted">Bedrock: ملفات Geometry وAnimation أولية قابلة للربط داخل Add-on، ويجب اختبارها مع إصدار اللعبة. Java: يُحفظ وصف النموذج والحركة بصيغة مشروع MMB؛ ليس ملف مود جاهزاً، لأن Java تختلف حسب Fabric/Forge/NeoForge ونظام النماذج المستخدم.</p>
+ <div class="actions"><button id="exportBedrockGeometry" class="primary">تصدير Bedrock Geometry JSON</button><button id="exportBedrockPack" class="primary">إنشاء حزمة Bedrock كاملة للأصول (.mcpack)</button><button id="exportBedrockAnimation">تصدير Bedrock Animation JSON</button><button id="exportJavaModel">حفظ مشروع Java JSON</button><button id="saveModelProject">حفظ المشروع محلياً</button></div>
+ <p class="muted">Bedrock: الحزمة تجمع Geometry وPNG وAnimation وmanifest كحزمة أصول أولية؛ لا تنشئ كائناً قابلاً للاستدعاء دون تعريف كيان وربطه بسلوك مناسب. يجب اختبارها داخل اللعبة. Java: يُحفظ وصف النموذج والحركة بصيغة مشروع MMB؛ ليس ملف مود جاهزاً، لأن Java تختلف حسب Fabric/Forge/NeoForge ونظام النماذج المستخدم.</p>
  <p id="modelStatus" class="status" aria-live="polite">ابدأ بإضافة مكعب أو عدّل الجزء الافتراضي.</p>
 </div>
 </section>
