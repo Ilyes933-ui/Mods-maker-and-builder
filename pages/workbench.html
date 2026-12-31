@@ -26,17 +26,26 @@
   <label>لون الجزء<input id="modelColor" type="color" value="#70b85a"></label><label>تكسترة النموذج (PNG/JPG/WebP)<input id="modelTextureFile" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="exportModelTexture">إنشاء وتنزيل أطلس UV بصيغة PNG</button>
   <div class="actions"><button class="primary" id="addModelCube">إضافة مكعب</button><button id="removeModelPart">حذف الجزء</button></div>
   <label>حجم الجزء <input id="modelScale" type="range" min="0.25" max="3" step="0.25" value="1"></label>
-  <label>محور الدوران<select id="animAxis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+  <label>نوع الحركة<select id="animChannel"><option value="rotation">دوران</option><option value="position">موضع</option><option value="scale">حجم</option></select></label>
+  <label>المحور<select id="animAxis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
   <label>زاوية الدوران <input id="animAngle" type="range" min="-180" max="180" value="0"></label>
+  <label>قيمة الموضع أو الحجم <input id="animValue" type="number" step="0.1" value="0"></label>
+  <p class="muted">الدوران بالدرجات، الموضع بوحدات النموذج، والحجم بمعامل نسبي (1 = الحجم الأصلي).</p>
+  <label>قالب حركة جاهز<select id="animPreset"><option value="walk">مشي (تأرجح)</option><option value="jump">قفز (ارتفاع)</option><option value="fly">طيران (ميلان)</option><option value="attack">ضربة (حركة الذراع/الجزء)</option></select></label>
+  <div class="actions"><button id="applyAnimPreset">إنشاء القالب للجزء المحدد</button></div>
+  <p class="muted">القوالب تنشئ إطارات للجزء المحدد فقط؛ كررها للأجزاء الأخرى واضبط القيم حسب شكل النموذج.</p>
+  <label>اسم الحركة (مثل move أو walk أو fly)<input id="animClipName" value="move" maxlength="32"></label>
+  <label>معاينة الحركة المحفوظة<select id="animClipSelect"><option value="move">move</option></select></label>
+  <label class="check-row"><input id="animLoop" type="checkbox" checked> تكرار الحركة عند التصدير (Loop)</label>
   <label>زمن الإطار (ثانية)<input id="animTime" type="number" min="0" max="30" step="0.1" value="0"></label>
-  <div class="actions"><button id="addKeyframe" class="primary">إضافة إطار حركة</button><button id="playAnimation">تشغيل / إيقاف</button></div>
-  <div id="keyframeList" class="preview">لا توجد إطارات بعد.</div>
+  <div class="actions"><button id="addKeyframe" class="primary">إضافة إطار للحركة</button><button id="playAnimation">تشغيل / إيقاف</button></div>
+  <p class="muted">تُعرض هنا إطارات الجزء المحدد والحركة المختارة فقط. استخدم «معاينة» للانتقال إلى إطار محدد أو «حذف» لإزالته.</p><div id="keyframeList" class="preview" aria-live="polite">لا توجد إطارات بعد.</div>
  </div>
 </div>
 <div class="model-export">
  <h3>التصدير حسب المنصة</h3>
- <div class="actions"><button id="exportBedrockGeometry" class="primary">تصدير Bedrock Geometry JSON</button><button id="exportBedrockAnimation">تصدير Bedrock Animation JSON</button><button id="exportJavaModel">حفظ مشروع Java JSON</button><button id="saveModelProject">حفظ المشروع محلياً</button></div>
- <p class="muted">Bedrock: ملفات Geometry وAnimation أولية قابلة للربط داخل Add-on، ويجب اختبارها مع إصدار اللعبة. Java: يُحفظ وصف النموذج والحركة بصيغة مشروع MMB؛ ليس ملف مود جاهزاً، لأن Java تختلف حسب Fabric/Forge/NeoForge ونظام النماذج المستخدم.</p>
+ <div class="actions"><button id="exportBedrockGeometry" class="primary">تصدير Bedrock Geometry JSON</button><button id="exportBedrockPack" class="primary">إنشاء إضافة كيان كاملة مبدئية (.mcaddon)</button><button id="exportBedrockAnimation">تصدير Bedrock Animation JSON</button><button id="exportJavaModel">حفظ مشروع Java JSON</button><button id="saveModelProject">حفظ المشروع محلياً</button></div>
+ <p class="muted">Bedrock: الحزمة تجمع Resource Pack وBehavior Pack، وتربط النموذج والتكسترة والحركة عبر Animation Controller بتعريف كيان أساسي قابل للاستدعاء مبدئياً. فعّل الحزمتين واختبر /summon داخل عالم تجريبي؛ التوافق يحتاج اختباراً حسب إصدار Minecraft. Java: يُحفظ وصف النموذج والحركة بصيغة مشروع MMB؛ ليس ملف مود جاهزاً، لأن Java تختلف حسب Fabric/Forge/NeoForge ونظام النماذج المستخدم.</p>
  <p id="modelStatus" class="status" aria-live="polite">ابدأ بإضافة مكعب أو عدّل الجزء الافتراضي.</p>
 </div>
 </section>

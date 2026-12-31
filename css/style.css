@@ -45,3 +45,12 @@ body.light-preview .search-box input{color:#17233a}
 body.light-preview .stats-strip,body.light-preview .studio-card,body.light-preview .wide-feature{background:linear-gradient(145deg,#fff,#f5f7fc);border-color:#dce3ef;color:#17233a}
 body.light-preview .studio-card p,body.light-preview .section-heading p,body.light-preview .welcome-row p{color:#64738b}
 body.light-preview .dashboard-footer{border-color:#dce3ef;color:#718099}
+
+/* Animation keyframes: per-part timeline controls */
+.keyframe-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.keyframe-entry span{flex:1;min-width:120px;font-variant-numeric:tabular-nums}
+.keyframe-entry button{padding:5px 10px;font-size:.9rem}
+#keyframeList>strong{display:block;margin-bottom:8px}
+
+.keyframe-entry{border-radius:8px}
+#animValue{width:100%}
