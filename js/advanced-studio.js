@@ -129,8 +129,20 @@
         } else {
           const headerId = crypto.randomUUID(), moduleId = crypto.randomUUID();
           zip.file("manifest.json", JSON.stringify({format_version:2,header:{name:title,description,uuid:headerId,version:[1,0,0],min_engine_version:(($("bedrockMinVersion").value || "1.20.0").match(/\d+/g) || ["1","20","0"]).slice(0,3).concat([0,0,0]).slice(0,3).map(Number)},modules:[{type:"resources",uuid:moduleId,version:[1,0,0]}]}, null, 2));
-          zip.file("textures/blocks/" + name + ".png", bytes);
-          zip.file("textures/terrain_texture.json", JSON.stringify({resource_pack_name:"MMB Resource Pack",texture_name:"atlas.terrain",padding:8,num_mip_levels:4,texture_data:{[name]:{textures:"textures/blocks/"+name}}}, null, 2));
+          if (type === "block") {
+            zip.file("textures/blocks/" + name + ".png", bytes);
+            zip.file("textures/terrain_texture.json", JSON.stringify({
+              resource_pack_name: title, texture_name: "atlas.terrain", padding: 8, num_mip_levels: 4,
+              texture_data: { [name]: { textures: "textures/blocks/" + name } }
+            }, null, 2));
+          } else {
+            zip.file("textures/items/" + name + ".png", bytes);
+            zip.file("textures/item_texture.json", JSON.stringify({
+              resource_pack_name: title, texture_name: "atlas.items", texture_data: {
+                [name]: { textures: "textures/items/" + name }
+              }
+            }, null, 2));
+          }
           zip.file("texts/languages.json", JSON.stringify(["en_US"]));
           zip.file("texts/en_US.lang", "pack.name="+title+"\npack.description="+description+"\n");
           const blob = await zip.generateAsync({type:"blob"});

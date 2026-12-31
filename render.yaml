@@ -11,6 +11,15 @@ services:
         value: production
       - key: CORS_ORIGINS
         value: https://ilyes933-ui.github.io
+      # OpenRouter provides the live multi-provider model catalog used by the AI selector.
+      # Add the private key in the Render dashboard; never commit the key to this file.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_API_BASE_URL
+        value: https://openrouter.ai/api/v1
+      - key: OPENROUTER_SITE_URL
+        value: https://ilyes933-ui.github.io/Mods-maker-and-builder/
+      # Optional direct provider fallback.
       - key: GEMINI_API_KEY
         sync: false
       - key: AI_API_BASE_URL
@@ -21,3 +30,12 @@ services:
         sync: false
       - key: AI_MODELS_JSON
         sync: false
+      # Optional account and feedback integrations. Keep credentials in Render only.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: GITHUB_FEEDBACK_TOKEN
+        sync: false
+      - key: GITHUB_FEEDBACK_REPO
+        value: Ilyes933-ui/Mods-maker-and-builder

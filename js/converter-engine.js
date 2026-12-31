@@ -111,7 +111,8 @@ build.addEventListener("click",async()=>{
    for(const p of inventory.textures){
     const ns=p.match(/assets\/([^/]+)\/textures\/(.+)$/i),base=p.split("/").pop();
     const inner=ns?ns[2]:base,parts=inner.split("/"),group=(parts[0]==="block"||parts[0]==="blocks"||parts[0]==="terrain")?"blocks":(parts[0]==="item"||parts[0]==="items")?"items":parts[0]==="particle"?"particle":"entity";
-    const key=safe(inner.replace(/\.(png|tga|jpg|jpeg|webp)$/i,"").replace(/\//g,"_"));
+    // Include the Java namespace in the Bedrock atlas key to prevent collisions between mods.
+    const key=safe((ns?ns[1]+"_":"")+inner.replace(/\.(png|tga|jpg|jpeg|webp)$/i,"").replace(/\//g,"_"));
     const original=await archive.file(p).async("blob");
     let png;try{png=ext(p)==="png"?original:await imageAsPng(original,p)}catch(error){review.file("unsupported-images/"+p,await getBytes(p));skipped++;continue}
     const output="textures/"+group+"/"+key+".png";putUnique(output,png);copied++;
