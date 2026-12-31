@@ -28,8 +28,10 @@
   <label>حجم الجزء <input id="modelScale" type="range" min="0.25" max="3" step="0.25" value="1"></label>
   <label>محور الدوران<select id="animAxis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
   <label>زاوية الدوران <input id="animAngle" type="range" min="-180" max="180" value="0"></label>
+  <label>اسم الحركة (مثل move أو walk أو fly)<input id="animClipName" value="move" maxlength="32"></label>
+  <label>معاينة الحركة المحفوظة<select id="animClipSelect"><option value="move">move</option></select></label>
   <label>زمن الإطار (ثانية)<input id="animTime" type="number" min="0" max="30" step="0.1" value="0"></label>
-  <div class="actions"><button id="addKeyframe" class="primary">إضافة إطار حركة</button><button id="playAnimation">تشغيل / إيقاف</button></div>
+  <div class="actions"><button id="addKeyframe" class="primary">إضافة إطار للحركة</button><button id="playAnimation">تشغيل / إيقاف</button></div>
   <div id="keyframeList" class="preview">لا توجد إطارات بعد.</div>
  </div>
 </div>
