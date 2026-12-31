@@ -31,8 +31,12 @@
   <label>زاوية الدوران <input id="animAngle" type="range" min="-180" max="180" value="0"></label>
   <label>قيمة الموضع أو الحجم <input id="animValue" type="number" step="0.1" value="0"></label>
   <p class="muted">الدوران بالدرجات، الموضع بوحدات النموذج، والحجم بمعامل نسبي (1 = الحجم الأصلي).</p>
+  <label>قالب حركة جاهز<select id="animPreset"><option value="walk">مشي (تأرجح)</option><option value="jump">قفز (ارتفاع)</option><option value="fly">طيران (ميلان)</option><option value="attack">ضربة (حركة الذراع/الجزء)</option></select></label>
+  <div class="actions"><button id="applyAnimPreset">إنشاء القالب للجزء المحدد</button></div>
+  <p class="muted">القوالب تنشئ إطارات للجزء المحدد فقط؛ كررها للأجزاء الأخرى واضبط القيم حسب شكل النموذج.</p>
   <label>اسم الحركة (مثل move أو walk أو fly)<input id="animClipName" value="move" maxlength="32"></label>
   <label>معاينة الحركة المحفوظة<select id="animClipSelect"><option value="move">move</option></select></label>
+  <label class="check-row"><input id="animLoop" type="checkbox" checked> تكرار الحركة عند التصدير (Loop)</label>
   <label>زمن الإطار (ثانية)<input id="animTime" type="number" min="0" max="30" step="0.1" value="0"></label>
   <div class="actions"><button id="addKeyframe" class="primary">إضافة إطار للحركة</button><button id="playAnimation">تشغيل / إيقاف</button></div>
   <p class="muted">تُعرض هنا إطارات الجزء المحدد والحركة المختارة فقط. استخدم «معاينة» للانتقال إلى إطار محدد أو «حذف» لإزالته.</p><div id="keyframeList" class="preview" aria-live="polite">لا توجد إطارات بعد.</div>
