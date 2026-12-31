@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('skinCanvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 const STORE='mmb-skin-library-v1',OUTFITS='mmb-skin-outfits-v1';
-let undo=[],redo=[],drawing=false,last=null,showCape=true,showHat=true,scene,camera,renderer,character,shirt,pants,shoes,cape,hat,drag=false,lastX=0,rotation=.45;
+let undo=[],redo=[],drawing=false,last=null,showCape=true,showHat=true,scene,camera,renderer,character,head,shirt,pants,shoes,cape,hat,drag=false,lastX=0,rotation=.45;
 function snapshot(){undo.push(ctx.getImageData(0,0,64,64));if(undo.length>40)undo.shift();redo=[]}
 function blank(){ctx.clearRect(0,0,64,64)}
 function pixel(e){const r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(63,Math.floor((e.clientX-r.left)/r.width*64))),y:Math.max(0,Math.min(63,Math.floor((e.clientY-r.top)/r.height*64)))}}
@@ -14,7 +14,7 @@ function end(){drawing=false;last=null;render3d()}
 canvas.addEventListener('pointerdown',begin);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
 $('undoBtn').onclick=()=>{if(undo.length){redo.push(ctx.getImageData(0,0,64,64));ctx.putImageData(undo.pop(),0,0);render3d()}};$('redoBtn').onclick=()=>{if(redo.length){undo.push(ctx.getImageData(0,0,64,64));ctx.putImageData(redo.pop(),0,0);render3d()}};
 $('clearBtn').onclick=()=>{snapshot();blank();render3d();$('editorStatus').textContent='تم مسح اللوحة.'};
-$('importSkin').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{if(im.width!==64||im.height!==64){$('editorStatus').textContent='يجب أن تكون الصورة 64×64 بكسل.';return}snapshot();blank();ctx.drawImage(im,0,0);render3d();$('editorStatus').textContent='تم استيراد السكن.'};im.src=URL.createObjectURL(f)};
+$('importSkin').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{if(!((im.width===64&&im.height===64)||(im.width===64&&im.height===32))){$('editorStatus').textContent='المقاس المدعوم 64×64 أو 64×32 بكسل.';URL.revokeObjectURL(im.src);return}snapshot();blank();ctx.drawImage(im,0,0);render3d();$('editorStatus').textContent=im.height===32?'تم استيراد سكن قديم 64×32 إلى قالب 64×64؛ قد تحتاج مناطق الأطراف اليسرى إلى تعديل.':'تم استيراد السكن.';URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
 function download(){const a=document.createElement('a');a.download='mmb-skin.png';a.href=canvas.toDataURL('image/png');a.click()}
 $('downloadSkin').onclick=download;
 function getLib(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
@@ -23,7 +23,7 @@ $('saveSkin').onclick=save;
 function init3d(){const host=$('characterViewport');if(!window.THREE){host.insertAdjacentHTML('beforeend','<p class="hint">تعذر تحميل مكتبة العرض ثلاثي الأبعاد. يمكنك استخدام محرر PNG.</p>');return}
 scene=new THREE.Scene();scene.background=new THREE.Color(0x17243a);camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(4,3.1,7);renderer=new THREE.WebGLRenderer({canvas:$('characterCanvas'),antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));scene.add(new THREE.HemisphereLight(0xffffff,0x53617c,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(4,7,5);scene.add(light);character=new THREE.Group();scene.add(character);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);character.add(m);return m}
-box(.65,.65,.65,0xc98f68,0,2.35,0);hat=box(.68,.18,.68,0x47352e,0,2.77,0);box(.65,.18,.66,0x47352e,0,2.68,0);
+head=box(.65,.65,.65,0xc98f68,0,2.35,0);hat=box(.68,.18,.68,0x47352e,0,2.77,0);box(.65,.18,.66,0x47352e,0,2.68,0);
 shirt=box(.9,1.05,.46,0x496bd8,0,1.48,0);box(.3,1,.38,0xc98f68,-.63,1.48,0);box(.3,1,.38,0xc98f68,.63,1.48,0);
 pants=box(.86,.85,.44,0x293b62,0,.52,0);box(.39,.8,.4,0x293b62,-.23,-.28,0);box(.39,.8,.4,0x293b62,.23,-.28,0);
 shoes=box(.88,.2,.48,0x242832,0,-.72,.03);cape=box(.82,1.15,.12,0xa33d62,0,1.45,-.34);cape.visible=showCape;
@@ -33,7 +33,7 @@ $('characterCanvas').addEventListener('pointerdown',e=>{drag=true;lastX=e.client
 $('zoom').oninput=e=>{camera.position.set(4*100/e.target.value,3.1*100/e.target.value,7*100/e.target.value);renderer.render(scene,camera)};
 $('modelType').onchange=e=>{const slim=e.target.value==='slim';character.children.filter(x=>x.geometry?.type==='BoxGeometry').forEach(x=>{if(x===shirt)x.scale.x=slim?.86:1;if(x===pants)x.scale.x=slim?.9:1});renderer.render(scene,camera)};
 }
-function render3d(){if(!renderer)return;const data=ctx.getImageData(0,0,64,64).data;let total=[0,0,0],n=0;for(let i=0;i<data.length;i+=4)if(data[i+3]>0){total[0]+=data[i];total[1]+=data[i+1];total[2]+=data[i+2];n++}if(n){shirt.material.color.setRGB(total[0]/n/255,total[1]/n/255,total[2]/n/255)}renderer.render(scene,camera)}
+function render3d(){if(!renderer)return;const image=ctx.getImageData(0,0,64,64);function region(x,y,w,h,fallback){let r=0,g=0,b=0,n=0;for(let py=y;py<y+h;py++)for(let px=x;px<x+w;px++){const i=(py*64+px)*4;if(image.data[i+3]>0){r+=image.data[i];g+=image.data[i+1];b+=image.data[i+2];n++}}return n?new THREE.Color(r/n/255,g/n/255,b/n/255):new THREE.Color(fallback)}if(head)head.material.color.copy(region(8,8,8,8,0xc98f68));if(shirt)shirt.material.color.copy(region(20,20,8,12,0x496bd8));if(pants)pants.material.color.copy(region(4,20,4,8,0x293b62));if(shoes)shoes.material.color.copy(region(4,28,4,4,0x242832));renderer.render(scene,camera)}
 $('resetView').onclick=()=>{rotation=.45;if(character){character.rotation.y=rotation;camera.position.set(4,3.1,7);camera.lookAt(0,1,0);renderer.render(scene,camera)}};
 $('toggleCape').onclick=()=>{showCape=!showCape;if(cape){cape.visible=showCape;renderer.render(scene,camera)}$('capeEnabled').checked=showCape};
 $('toggleHat').onclick=()=>{showHat=!showHat;if(hat){hat.visible=showHat;renderer.render(scene,camera)}$('hatEnabled').checked=showHat};
