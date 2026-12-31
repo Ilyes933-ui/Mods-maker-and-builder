@@ -37,15 +37,18 @@
       const health = await fetch(base + "/health");
       if (!health.ok) throw new Error("تعذر الوصول إلى مسار health.");
       const data = await fetch(base + "/api/ai/models");
-      if (!data.ok) throw new Error("الخادم يعمل لكن تعذر تحميل قائمة النماذج.");
-      const payload = await data.json();
+      const payload = await data.json().catch(() => ({}));
+      if (!data.ok) {
+        const detail = payload.details || payload.error || "تعذر تحميل قائمة النماذج.";
+        throw new Error(detail);
+      }
       const models = Array.isArray(payload.models) ? payload.models : [];
       modelSelect.innerHTML = "";
       if (!models.length) {
-        modelSelect.add(new Option("لم تُضف نماذج إلى إعدادات الخادم", ""));
-        connected = true;
+        modelSelect.add(new Option("قائمة النماذج غير متاحة حالياً", ""));
+        connected = false;
         localStorage.setItem("mmb-ai-backend-url", base);
-        setStatus("الخادم متصل، لكن لم تُضف نماذج فعلية في AI_MODELS_JSON بعد.");
+        setStatus("الخادم متصل، لكن لم يتم تحميل أي نموذج. راجع سجل الخادم وإعدادات مزود النماذج.");
         return;
       }
       models.forEach((m) => { const option = new Option(m.name + (m.provider ? " · " + m.provider : ""), m.id); option.disabled = m.configured === false; modelSelect.add(option); });
