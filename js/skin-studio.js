@@ -59,7 +59,7 @@ function capePoint(e){const r=capeCanvas.getBoundingClientRect();return{x:Math.m
 function capePaint(e){const p=capePoint(e),tool=$('capeTool').value;if(tool==='fill'){capeCtx.fillStyle=$('capeBrushColor').value;capeCtx.fillRect(0,0,64,32)}else{capeCtx.fillStyle=tool==='eraser'?'rgba(0,0,0,0)':$('capeBrushColor').value;capeCtx.fillRect(p.x,p.y,1,1)}}
 capeCanvas.addEventListener('pointerdown',e=>{e.preventDefault();capeDrawing=true;capeCanvas.setPointerCapture(e.pointerId);capePaint(e)});capeCanvas.addEventListener('pointermove',e=>{if(capeDrawing)capePaint(e)});['pointerup','pointercancel'].forEach(ev=>capeCanvas.addEventListener(ev,()=>capeDrawing=false));
 $('clearCapeCanvas').onclick=()=>capeCtx.clearRect(0,0,64,32);
-$('importCape').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{if(im.width!==64||im.height!==32){$('packStatus').textContent='مقاس الكاب المطلوب في هذا المحرر 64×32 بكسل.';return}capeCtx.clearRect(0,0,64,32);capeCtx.drawImage(im,0,0)};im.src=URL.createObjectURL(f)};
+$('importCape').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{if(im.width!==64||im.height!==32){$('packStatus').textContent='مقاس الكاب المطلوب في هذا المحرر 64×32 بكسل.';URL.revokeObjectURL(im.src);return}capeCtx.clearRect(0,0,64,32);capeCtx.drawImage(im,0,0);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
 $('downloadCape').onclick=()=>{const a=document.createElement('a');a.download='mmb-cape.png';a.href=capeCanvas.toDataURL('image/png');a.click()};
 renderPackChoices();
 
